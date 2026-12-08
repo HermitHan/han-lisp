@@ -58,6 +58,8 @@ Han 明确调用方可以依赖的行为。例如，`han.path:->namestring` 返�
 
 ## 运行测试
 
+推送到 `main` 或提交、更新 PR 时，GitHub Actions 会在 macOS 和 Linux 上分别使用 SBCL、ECL 和 CCL 运行库测试和双语符号文档示例。发版验收还会在两个平台上用 LispWorks 复测。[CI 配置](.github/workflows/ci.yml)
+
 - **库测试。** 在仓库根目录启动新的 REPL，加载 `load-han.dev.lisp`，再调用 `(han.test:run-all-tests)`。[终端命令与运行条件](docs/developer/workflow.zh-CN.md#从仓库运行全套测试)
 - **参考示例。** 在仓库根目录运行校验器，核对导出符号并执行参考页的示例。SBCL 用 `sbcl --script scripts/check-reference.lisp`，ECL 用 `ecl -norc -shell scripts/check-reference.lisp`，CCL 用 `"$CCL_BIN" --no-init --batch --quiet --load scripts/check-reference.lisp`，其中 `CCL_BIN` 指向内核。[示例的校验方式](docs/developer/workflow.zh-CN.md#验证符号参考)
 

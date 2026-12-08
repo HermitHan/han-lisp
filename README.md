@@ -58,6 +58,8 @@ Each new host adapter is tested alongside the existing ones. A change to an exis
 
 ## Run the tests
 
+GitHub Actions runs the library tests and bilingual reference examples on SBCL, ECL and CCL on macOS and Linux for pushes to `main` and pull requests. Release testing also covers LispWorks on both platforms. [CI workflow](.github/workflows/ci.yml)
+
 - **Library tests.** From a fresh REPL in the checkout, load `load-han.dev.lisp` and call `(han.test:run-all-tests)`. [Shell command and prerequisites](docs/developer/workflow.md#run-the-suite-from-the-checkout)
 - **Reference examples.** Run the checker from the checkout to verify the exported symbols and execute their examples. Use `sbcl --script scripts/check-reference.lisp`, `ecl -norc -shell scripts/check-reference.lisp` or `"$CCL_BIN" --no-init --batch --quiet --load scripts/check-reference.lisp` with the CCL kernel path. [How examples are checked](docs/developer/workflow.md#verify-the-symbol-reference)
 

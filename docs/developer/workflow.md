@@ -41,29 +41,24 @@ When adding a host, put its implementation in its own adapter and register it in
 
 ## Run the suite from the checkout
 
+The [GitHub Actions workflow](../../.github/workflows/ci.yml) tests SBCL, Unicode ECL and CCL 1.14 on Apple Silicon macOS and x86-64 Ubuntu. Each job runs [the library suite](../../scripts/check-suite.lisp) and then [the reference checker](../../scripts/check-reference.lisp) in a fresh process. A failed test, an empty suite or an invalid example fails the job. The Actions tab shows the result for each OS and implementation. For LispWorks, use the macOS Personal Listener and the Linux Professional installation during release validation.
+
 Use a fresh process. The suite exercises Unix processes and files and needs a writable temporary directory and ASDF cache, plus ordinary Unix shell utilities. This command exits unsuccessfully for a failed test or an empty suite.
 
 ```sh
-sbcl --noinform --no-sysinit --no-userinit --disable-debugger \
-  --load load-han.dev.lisp \
-  --eval '(multiple-value-bind (passed failed) (han.test:run-all-tests)
-            (uiop:quit (if (and (plusp passed) (zerop failed)) 0 1)))'
+sbcl --no-sysinit --no-userinit --script scripts/check-suite.lisp
 ```
 
 For Unicode-enabled ECL 26.5.5, use the same test entry point. ECL needs a working C compiler for native ASDF compilation. When setting `TMPDIR` for ECL 26.5.5 with bundled ASDF 3.1.8.11, use an existing absolute directory with `..` components resolved (for example, `export TMPDIR="$(mktemp -d)"` from a normal system temp directory). On Linux, UIOP can fail to create a temporary file if the directory name still contains `/../`.
 
 ```sh
-ecl -norc -nodebug -load load-han.dev.lisp \
-  -eval '(multiple-value-bind (passed failed) (han.test:run-all-tests)
-           (uiop:quit (if (and (plusp passed) (zerop failed)) 0 1)))'
+ecl -norc -shell scripts/check-suite.lisp
 ```
 
 For CCL 1.14, set `CCL_BIN` to the absolute kernel path in the full distribution. Use `darm64cl` on Apple Silicon macOS or `lx86cl64` on x86-64 Linux.
 
 ```sh
-"$CCL_BIN" --no-init --batch --quiet --load load-han.dev.lisp \
-  --eval '(multiple-value-bind (passed failed) (han.test:run-all-tests)
-            (ccl:quit (if (and (plusp passed) (zerop failed)) 0 1)))'
+"$CCL_BIN" --no-init --batch --quiet --load scripts/check-suite.lisp
 ```
 
 In a LispWorks REPL with ASDF available, load `load-han.dev.lisp` from the checkout and evaluate `(han.test:run-all-tests)`. The two returned integers are the number passed and failed. See [the runtime loader](../../load-han.lisp) and [the development loader](../../load-han.dev.lisp) when diagnosing a load that succeeds but registers no module tests.

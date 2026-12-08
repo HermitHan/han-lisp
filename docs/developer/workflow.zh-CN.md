@@ -41,29 +41,24 @@
 
 ## 从仓库运行全套测试
 
+[GitHub Actions 工作流](../../.github/workflows/ci.yml) 在 Apple Silicon macOS 和 x86-64 Ubuntu 上分别测试 SBCL、启用 Unicode 的 ECL 和 CCL 1.14。每组先运行[库测试](../../scripts/check-suite.lisp)，再用新进程执行[符号文档示例校验](../../scripts/check-reference.lisp)。库测试失败、没有登记用例或示例校验失败，都会使该组报错。可以在 Actions 页面按系统和实现查看结果。发版时，LispWorks 在 macOS 的 Personal Listener 和 Linux 专业版中验收。
+
 另起进程运行。用例会调用 Unix 工具并操作文件，需要可写的临时目录与 ASDF 缓存，以及常用的 Unix 命令。以下命令在出现失败或没有登记任何用例时返回非零退出码。
 
 ```sh
-sbcl --noinform --no-sysinit --no-userinit --disable-debugger \
-  --load load-han.dev.lisp \
-  --eval '(multiple-value-bind (passed failed) (han.test:run-all-tests)
-            (uiop:quit (if (and (plusp passed) (zerop failed)) 0 1)))'
+sbcl --no-sysinit --no-userinit --script scripts/check-suite.lisp
 ```
 
 使用启用了 Unicode 的 ECL 26.5.5 时，测试入口相同。ECL 通过 ASDF 进行原生编译时需要可用的 C 编译器。使用 ECL 26.5.5 自带的 ASDF 3.1.8.11 时，若为测试设置 `TMPDIR`，应传入真实存在且已消去 `..` 的绝对目录，例如从系统的常规临时目录运行 `export TMPDIR="$(mktemp -d)"`。在 Linux 上，目录名中保留 `/../` 可能导致 UIOP 创建临时文件失败。
 
 ```sh
-ecl -norc -nodebug -load load-han.dev.lisp \
-  -eval '(multiple-value-bind (passed failed) (han.test:run-all-tests)
-           (uiop:quit (if (and (plusp passed) (zerop failed)) 0 1)))'
+ecl -norc -shell scripts/check-suite.lisp
 ```
 
 使用 CCL 1.14 时，将 `CCL_BIN` 设为完整发行目录中的内核绝对路径。Apple Silicon macOS 使用 `darm64cl`，x86-64 Linux 使用 `lx86cl64`。
 
 ```sh
-"$CCL_BIN" --no-init --batch --quiet --load load-han.dev.lisp \
-  --eval '(multiple-value-bind (passed failed) (han.test:run-all-tests)
-            (ccl:quit (if (and (plusp passed) (zerop failed)) 0 1)))'
+"$CCL_BIN" --no-init --batch --quiet --load scripts/check-suite.lisp
 ```
 
 使用 LispWorks 时，在能加载 ASDF 的 REPL 中从仓库加载 `load-han.dev.lisp`，再求值 `(han.test:run-all-tests)`。返回的两个整数依次是通过数和失败数。如果系统能加载却找不到模块测试，可以对照[运行加载器](../../load-han.lisp)和[开发加载器](../../load-han.dev.lisp)。
