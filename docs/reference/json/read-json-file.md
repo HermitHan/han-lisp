@@ -12,7 +12,7 @@
 
 ## Description
 
-Read and parse a UTF-8 JSON document, with the same behavior and return value as `parse-json-file`. The result can be any JSON value, including an array or scalar. The host stream decoder handles invalid UTF-8 bytes. Once decoded, JSON syntax errors signal `json-error`. Opening a missing file signals a file error.
+Read and parse a UTF-8 JSON document, with the same behavior and return value as `parse-json-file`. The result can be any JSON value, including an array or scalar. Repeated object keys follow [`parse-json`](parse-json.md) and retain the last value for each decoded key. The host stream decoder handles invalid UTF-8 bytes. Once decoded, JSON syntax errors signal `json-error`. Opening a missing file signals a file error.
 
 ## Examples
 

@@ -63,7 +63,7 @@
 (in-package :han.host)
 
 (defun %get-help-string ()
-  "han.host v0.3.0
+  "han.host v0.4.0
 
 Purpose:
   Provide a small host-implementation portability layer for TAFFISH.
@@ -123,7 +123,7 @@ Note:
     text))
 
 (defun version (&optional (stream *standard-output*))
-  (let ((version "0.3.0"))
+  (let ((version "0.4.0"))
     (when stream
       (format stream "han.host v~A~%" version))
     version))

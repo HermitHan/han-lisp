@@ -17,10 +17,10 @@ A useful configuration test checks both values from a lookup. The following test
         (han.test:check-true present-p)
         (han.test:check-false value))))
   (han.test:run-test 'explicit-false))
-;; Prints a [PASS] line and returns T.
+;; => T
 ```
 
-The `let` binding gives the example its own registry and restores the previous registry on exit. For an application suite, evaluate its `deftest` forms in the same registry as the runner. Use an empty lambda list. The runner calls each test with zero arguments. Re-evaluating a definition replaces the earlier test with the same symbol, which makes it convenient to work in the REPL. When you call `run-test` from another package, pass the symbol from the package where the test was defined.
+On success, `run-test` prints a `[PASS]` line and returns `T`. The `let` binding gives the example its own registry and restores the previous registry on exit. For an application suite, evaluate its `deftest` forms in the same registry as the runner. Use an empty lambda list. The runner calls each test with zero arguments. Re-evaluating a definition replaces the earlier test with the same symbol, which makes it convenient to work in the REPL. When you call `run-test` from another package, pass the symbol from the package where the test was defined.
 
 A test passes when its body returns normally, including when its last form returns `nil`. Write an assertion for each result that matters. `check-equal` uses Common Lisp `equal`, which suits lists and strings. For general vectors, compare elements with `equalp` in a `check-true` form or compare a list of their elements.
 

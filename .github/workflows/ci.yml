@@ -75,6 +75,24 @@ jobs:
           echo "CCL_DEFAULT_DIRECTORY=$CCL_DEFAULT_DIRECTORY" >> "$GITHUB_ENV"
           echo "CCL_BIN=$CCL_DEFAULT_DIRECTORY/$kernel" >> "$GITHUB_ENV"
 
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+
+      - name: Verify ZIP fixtures and compare binary data with Python
+        env:
+          IMPLEMENTATION: ${{ matrix.lisp }}
+          XDG_CACHE_HOME: ${{ runner.temp }}/han-cache
+        run: |
+          python3 zip/fixtures/build-fixtures.py
+          python3 scripts/check-data.py --implementation "$IMPLEMENTATION" --lisp "${CCL_BIN:-$IMPLEMENTATION}"
+
+      - name: Check documentation links and run guide examples
+        env:
+          IMPLEMENTATION: ${{ matrix.lisp }}
+          XDG_CACHE_HOME: ${{ runner.temp }}/han-cache
+        run: python3 scripts/check-docs.py --implementation "$IMPLEMENTATION" --lisp "${CCL_BIN:-$IMPLEMENTATION}"
+
       - name: Run library tests and reference examples
         env:
           IMPLEMENTATION: ${{ matrix.lisp }}

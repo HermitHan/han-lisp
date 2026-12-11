@@ -4,7 +4,7 @@
 
 ## Load the library in your program
 
-The following commands load all seven packages. Run the shell commands from the Han checkout, in the directory containing `han.asd`.
+The following commands load all ten packages. Run the shell commands from the Han checkout, in the directory containing `han.asd`.
 
 | Lisp | How to load Han |
 | --- | --- |
@@ -15,7 +15,7 @@ The following commands load all seven packages. Run the shell commands from the 
 
 To load Han directly with ASDF instead, evaluate these forms in order from a REPL in the checkout.
 
-```lisp
+```lisp manual
 (require :asdf)
 (asdf:load-asd (truename "han.asd"))
 (asdf:load-system "han")
@@ -40,6 +40,12 @@ A tool may print diagnostics on stderr even when it succeeds. Capture the stream
 
 The second value says the field exists. Change the JSON to `"{}"` to get `(NIL NIL)`. Supplying a list keeps each command argument separate, including text that contains spaces.
 
+## Choose a byte interface
+
+- To hash the original bytes of a file, call [`sha256-file`](../reference/digest/sha256-file.md). Text I/O can change line endings. Use [`sha256-string`](../reference/digest/sha256-string.md) when you want the UTF-8 encoding of a Lisp string.
+- For a file inside a ZIP, use [`han.zip`](zip.md). It looks up entries, selects the decoder and checks the length and CRC. For large entries, [feed chunks to a digest context](zip.md#compute-sha-256-while-han-checks-the-crc) and wait for validation to finish before accepting the result.
+- If you already know the exact byte range of a raw DEFLATE stream, use [`han.deflate`](deflate.md). It does not parse ZIP, gzip or zlib headers.
+
 ## Find an interface
 
 | I want to… | Package guide |
@@ -49,6 +55,9 @@ The second value says the field exists. Change the JSON to `"{}"` to get `(NIL N
 | Construct a pathname, list a directory or copy a file | [han.path](path.md) |
 | Manage a child process, inspect a terminal, lock a file or atomically replace it | [han.host](host.md) |
 | Read a configuration or emit JSON while preserving false and null | [han.json](json.md) |
+| Compute SHA-256 and CRC-32 over bytes, binary streams or files | [han.digest](digest.md) |
+| Decode a bounded raw DEFLATE stream | [han.deflate](deflate.md) |
+| Look up ZIP entries by name and verify their lengths and CRCs | [han.zip](zip.md) |
 | Look ahead in text, restore the cursor or extract the text matched by a parser | [han.source](source.md) |
 | Register a test case and assert results in Lisp | [han.test](test.md) |
 

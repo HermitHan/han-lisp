@@ -1,8 +1,8 @@
 # Han Lisp
 
-[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [Quick start](#load-han) · [Design philosophy](#design-philosophy) · [Packages](#packages)
+[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [Quick start](#load-han) · [Design philosophy](#design-philosophy) · [Packages](#packages) · [Tests](#run-the-tests)
 
-Han is a Common Lisp library for command-line tools. It handles work these tools share, from parsing arguments and locating input files to running a subprocess and reading its JSON output. All seven packages load together as the ASDF system `han`.
+Han is a Common Lisp library for command-line tools. It parses arguments, locates files, runs child processes, reads JSON, computes digests and reads individual ZIP entries. The ASDF system `han` loads all ten packages.
 
 ## Documentation
 
@@ -12,7 +12,9 @@ Han is a Common Lisp library for command-line tools. It handles work these tools
 
 ## Load Han
 
-This source tree has been tested on Apple Silicon macOS and x86-64 Linux with SBCL, LispWorks, Unicode-enabled ECL 26.5.5 and 64-bit Clozure CL (CCL) 1.14. ECL support shipped in v0.2.0. CCL support and `han.host:atomic-replace-file` are available in v0.3.0. If your project pins v0.2.0, use its [versioned documentation](https://github.com/HermitHan/han-lisp/blob/v0.2.0/docs/README.md).
+This source tree has been tested on Apple Silicon macOS and x86-64 Linux with SBCL, LispWorks, Unicode-enabled ECL 26.5.5 and 64-bit Clozure CL (CCL) 1.14. If you start subprocesses with CCL on Apple Silicon, see the [intermittent exit failure](docs/developer/README.md#ccl-process-exit-on-apple-silicon).
+
+Digest, raw DEFLATE decoding and ZIP reading APIs are available starting with v0.4.0. If your project pins v0.3.0, use its [versioned documentation](https://github.com/HermitHan/han-lisp/blob/v0.3.0/docs/README.md).
 
 Download the source archive for your chosen version from [GitHub Releases](https://github.com/HermitHan/han-lisp/releases), or use an existing checkout. From the directory containing `han.asd`, start a REPL with Han loaded. The command below uses SBCL. The user guide gives the startup commands for each supported Lisp. [Loading instructions](docs/user/README.md#load-the-library-in-your-program)
 
@@ -23,26 +25,38 @@ sbcl --load load-han.lisp
 At the REPL, read a configuration that turns retries off and leaves the timeout unspecified. Use `multiple-value-list` to see both values returned by each lookup.
 
 ```lisp
-(defparameter *settings* (han.json:parse-json "{\"retry\":false}"))
-
-(multiple-value-list (han.json:get-json *settings* "retry"))
-;; => (NIL T)
-
-(multiple-value-list (han.json:get-json *settings* "timeout"))
-;; => (NIL NIL)
+(let ((settings (han.json:parse-json "{\"retry\":false}")))
+  (list (multiple-value-list (han.json:get-json settings "retry"))
+        (multiple-value-list (han.json:get-json settings "timeout"))))
+;; => ((NIL T) (NIL NIL))
 ```
 
 `get-json` returns the field’s value and a flag indicating whether the key exists. Both lookups return `NIL` as the first value. The second value distinguishes the explicit setting from the missing field.
 
 To use Han from your own ASDF system, add `"han"` to its `:depends-on` list once ASDF can find the checkout. [Loading Han in your program](docs/user/README.md#load-the-library-in-your-program)
 
+## Read one file from a ZIP
+
+The [sample ZIP](zip/fixtures/README.md) in the checkout stores ten repetitions of `abc` in the DEFLATE member `data/repeat.bin`. Read just that member and compute SHA-256 over the 30 decoded bytes without extracting files to disk.
+
+```lisp
+(let ((path (asdf:system-relative-pathname "han" "zip/fixtures/example.zip")))
+  (han.zip:with-open-archive (archive path)
+    (han.digest:sha256-octets (han.zip:read-entry archive "data/repeat.bin"))))
+;; => "ebae678bcd141cc9b9d532b264f854096b645af41490c787218299e1bbc6510e"
+```
+
+`read-entry` checks that member’s length and CRC before returning. For larger files, [hash the entry in chunks](docs/user/zip.md#compute-sha-256-while-han-checks-the-crc).
+
 ## Design philosophy
 
-The six runtime packages outside `han.host` use one ANSI Common Lisp codebase. Implementation calls, operating-system conventions and reader conditionals such as `#+` and `#-` belong in `han.host`. ASDF selects the SBCL, LispWorks, ECL or CCL adapter. For example, `han.json` parses four hex digits and combines surrogate pairs; the host maps the resulting Unicode scalar to a Lisp character and opens files in UTF-8.
+The nine runtime packages outside `han.host` use one ANSI Common Lisp codebase. Implementation calls, operating-system conventions and reader conditionals such as `#+` and `#-` belong in `han.host`. ASDF selects the SBCL, LispWorks, ECL or CCL adapter. For example, `han.json` parses four hex digits and combines surrogate pairs. The host maps the resulting Unicode scalar to a Lisp character and opens files in UTF-8.
 
 Han defines what a caller can rely on. For example, `han.path:->namestring` returns a filename string or signals a file error for a pathname the host cannot spell. A CLI that requests success exits with status 1 if flushing its result to standard output fails. Executable lookup still follows each machine’s search order, and a child’s final status is available after it exits. [Portability contracts and limits](docs/developer/README.md#portability-boundary)
 
 Each new host adapter is tested alongside the existing ones. A change to an existing backend starts with a reproducible defect. Before delivery, we also run TAFFISH against the candidate Han sources in its `vendor/han` directory. [Developer workflow](docs/developer/workflow.md#check-taffish-as-a-consumer)
+
+[Digests](docs/user/digest.md), [raw DEFLATE decoding](docs/user/deflate.md) and [ZIP reading](docs/user/zip.md) use the Common Lisp sources in this checkout. They require no online package installation, external archive tools or native cryptography libraries.
 
 ## Packages
 
@@ -53,15 +67,25 @@ Each new host adapter is tested alongside the existing ones. A change to an exis
 | [`han.os`](docs/user/os.md) | Read text, look up environment variables and capture command output. | [`run-program`](docs/reference/os/run-program.md) |
 | [`han.host`](docs/user/host.md) | Manage child processes, inspect terminals, lock files and atomically replace a file. | [`atomic-replace-file`](docs/reference/host/atomic-replace-file.md) |
 | [`han.json`](docs/user/json.md) | Parse or write JSON and look up fields in an object. | [`get-json`](docs/reference/json/get-json.md) |
+| [`han.digest`](docs/user/digest.md) | Compute SHA-256 and CRC-32 over bytes, binary streams or files. | [`sha256-file`](docs/reference/digest/sha256-file.md) |
+| [`han.deflate`](docs/user/deflate.md) | Decode a bounded raw DEFLATE stream. | [`inflate-octets`](docs/reference/deflate/inflate-octets.md) |
+| [`han.zip`](docs/user/zip.md) | Look up ZIP entries by name and verify their lengths and CRCs. | [`read-entry`](docs/reference/zip/read-entry.md) |
 | [`han.source`](docs/user/source.md) | Build a text parser with a character cursor, saved positions and source spans. | [`source-reset`](docs/reference/source/source-reset.md) |
 | [`han.test`](docs/user/test.md) | Define tests, make assertions and run registered cases. | [`deftest`](docs/reference/test/deftest.md) |
 
 ## Run the tests
 
-GitHub Actions runs the library tests and bilingual reference examples on SBCL, ECL and CCL on macOS and Linux for pushes to `main` and pull requests. Release testing also covers LispWorks on both platforms. [CI workflow](.github/workflows/ci.yml)
+[Han tests](.github/workflows/ci.yml) runs on pushes to `main`, pull requests and manual dispatch. GitHub Actions tests SBCL, Unicode ECL and CCL on both macOS and Linux. Release testing also covers LispWorks on both platforms.
 
-- **Library tests.** From a fresh REPL in the checkout, load `load-han.dev.lisp` and call `(han.test:run-all-tests)`. [Shell command and prerequisites](docs/developer/workflow.md#run-the-suite-from-the-checkout)
-- **Reference examples.** Run the checker from the checkout to verify the exported symbols and execute their examples. Use `sbcl --script scripts/check-reference.lisp`, `ecl -norc -shell scripts/check-reference.lisp` or `"$CCL_BIN" --no-init --batch --quiet --load scripts/check-reference.lisp` with the CCL kernel path. [How examples are checked](docs/developer/workflow.md#verify-the-symbol-reference)
+Run these checks from the checkout root with SBCL. The guide, fixture and differential checks use the standard library of Python 3.10 or later. Han itself runs without Python.
+
+| Check | Command |
+| --- | --- |
+| [Library tests](docs/developer/workflow.md#run-the-suite-from-the-checkout) | `sbcl --script scripts/check-suite.lisp` |
+| [Bilingual symbol reference and examples](docs/developer/workflow.md#verify-the-symbol-reference) | `sbcl --script scripts/check-reference.lisp` |
+| [Documentation links, README and guide examples](docs/developer/workflow.md#check-documentation-links-and-guide-examples) | `python3 scripts/check-docs.py` |
+| [ZIP fixtures](zip/fixtures/README.md) | `python3 zip/fixtures/build-fixtures.py` |
+| [Digest, DEFLATE and ZIP differential tests](docs/developer/workflow.md#check-digests-and-compressed-data) | `python3 scripts/check-data.py` |
 
 ## Origin and license
 

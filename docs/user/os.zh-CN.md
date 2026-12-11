@@ -23,6 +23,8 @@
 
 `keep-read` 调用 Common Lisp 的读取器，适合按指定读取器设置解析 Lisp 数据。普通文本可直接用 `keep-read-line`。
 
+核对文件摘要时，用 [`han.digest:sha256-file`](../reference/digest/sha256-file.zh-CN.md) 直接处理原始字节。对 `load-string` 的结果计算摘要可能漏掉文件末尾的换行符。
+
 ## 向外部程序传参
 
 用字符串列表传入程序名和各个参数，参数中的空格会保留。如果要把一段文字送入标准输入，传入字符流即可。

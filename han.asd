@@ -2,7 +2,7 @@
   :description "Han foundational Common Lisp utilities"
   :author "Kaiyuan Han"
   :license "MIT"
-  :version "0.3.0"
+  :version "0.4.0"
   :serial t
   :components
   ((:module "test"
@@ -28,6 +28,24 @@
      #-(or lispworks sbcl (and ecl unicode (or darwin linux))
            (and ccl 64-bit-target (or darwin linux)))
      (:file "unsupported")))
+   (:module "digest"
+    :serial t
+    :components
+    ((:file "package")
+     (:file "core")
+     (:file "sha256")))
+   (:module "deflate"
+    :serial t
+    :components
+    ((:file "package")
+     (:file "codes")
+     (:file "inflate")))
+   (:module "zip"
+    :serial t
+    :components
+    ((:file "package")
+     (:file "directory")
+     (:file "reader")))
    (:module "source"
     :serial t
     :components

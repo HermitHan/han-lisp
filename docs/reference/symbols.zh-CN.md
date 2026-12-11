@@ -4,7 +4,7 @@
 
 按去掉包名前缀后的符号名排列；同名符号用包名区分。以 `*` 或 `->` 开头的符号归入 **标点符号**。
 
-[标点符号](#标点符号) · [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w)
+[标点符号](#标点符号) · [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [Z](#z)
 
 <a id="symbols"></a>
 
@@ -20,6 +20,7 @@
 - [`han.path:absolute-pathname`](path/absolute-pathname.zh-CN.md)
 - [`han.path:absolute-pathname-p`](path/absolute-pathname-p.zh-CN.md)
 - [`han.host:append-utf8-line`](host/append-utf8-line.zh-CN.md)
+- [`han.zip:archive-comment-length`](zip/archive-comment-length.zh-CN.md)
 - [`han.args:arg-binding`](args/arg-binding.zh-CN.md)
 - [`han.args:arg-binding-name`](args/arg-binding-name.zh-CN.md)
 - [`han.args:arg-binding-p`](args/arg-binding-p.zh-CN.md)
@@ -95,9 +96,15 @@
 - [`han.test:check-error`](test/check-error.zh-CN.md)
 - [`han.test:check-false`](test/check-false.zh-CN.md)
 - [`han.test:check-true`](test/check-true.zh-CN.md)
+- [`han.zip:close-archive`](zip/close-archive.zh-CN.md)
 - [`han.host:configure-runtime-io`](host/configure-runtime-io.zh-CN.md)
 - [`han.host:copy-file`](host/copy-file.zh-CN.md)
 - [`han.path:copy-file`](path/copy-file.zh-CN.md)
+- [`han.digest:crc32-file`](digest/crc32-file.zh-CN.md)
+- [`han.digest:crc32-finalize`](digest/crc32-finalize.zh-CN.md)
+- [`han.digest:crc32-octets`](digest/crc32-octets.zh-CN.md)
+- [`han.digest:crc32-stream`](digest/crc32-stream.zh-CN.md)
+- [`han.digest:crc32-update`](digest/crc32-update.zh-CN.md)
 - [`han.os:current-directory`](os/current-directory.zh-CN.md)
 - [`han.host:current-process-id`](host/current-process-id.zh-CN.md)
 - [`han.host:current-user`](host/current-user.zh-CN.md)
@@ -106,6 +113,8 @@
 
 ## D
 
+- [`han.deflate:deflate-error`](deflate/deflate-error.zh-CN.md)
+- [`han.deflate:deflate-limit-error`](deflate/deflate-limit-error.zh-CN.md)
 - [`han.test:deftest`](test/deftest.zh-CN.md)
 - [`han.host:delete-directory-tree`](host/delete-directory-tree.zh-CN.md)
 - [`han.path:delete-directory-tree`](path/delete-directory-tree.zh-CN.md)
@@ -119,6 +128,12 @@
 ## E
 
 - [`han.json:encode-json`](json/encode-json.zh-CN.md)
+- [`han.zip:entry-compressed-size`](zip/entry-compressed-size.zh-CN.md)
+- [`han.zip:entry-crc32`](zip/entry-crc32.zh-CN.md)
+- [`han.zip:entry-external-attributes`](zip/entry-external-attributes.zh-CN.md)
+- [`han.zip:entry-method`](zip/entry-method.zh-CN.md)
+- [`han.zip:entry-name`](zip/entry-name.zh-CN.md)
+- [`han.zip:entry-size`](zip/entry-size.zh-CN.md)
 - [`han.host:escape-sh-token`](host/escape-sh-token.zh-CN.md)
 - [`han.os:escape-sh-token`](os/escape-sh-token.zh-CN.md)
 
@@ -126,6 +141,7 @@
 
 - [`han.host:file-exists-p`](host/file-exists-p.zh-CN.md)
 - [`han.path:file-exists-p`](path/file-exists-p.zh-CN.md)
+- [`han.zip:find-entry`](zip/find-entry.zh-CN.md)
 - [`han.host:find-executable`](host/find-executable.zh-CN.md)
 - [`han.os:find-executable`](os/find-executable.zh-CN.md)
 
@@ -139,12 +155,16 @@
 ## H
 
 - [`han.args:help`](args/help.zh-CN.md)
+- [`han.deflate:help`](deflate/help.zh-CN.md)
+- [`han.digest:help`](digest/help.zh-CN.md)
 - [`han.host:help`](host/help.zh-CN.md)
 - [`han.json:help`](json/help.zh-CN.md)
 - [`han.os:help`](os/help.zh-CN.md)
 - [`han.path:help`](path/help.zh-CN.md)
 - [`han.source:help`](source/help.zh-CN.md)
 - [`han.test:help`](test/help.zh-CN.md)
+- [`han.zip:help`](zip/help.zh-CN.md)
+- [`han.digest:hex-to-octets`](digest/hex-to-octets.zh-CN.md)
 - [`han.host:home-directory`](host/home-directory.zh-CN.md)
 - [`han.os:home-directory`](os/home-directory.zh-CN.md)
 - [`han.host:host-process`](host/host-process.zh-CN.md)
@@ -154,6 +174,11 @@
 - [`han.host:host-process-native-handle`](host/host-process-native-handle.zh-CN.md)
 - [`han.host:host-process-output-stream`](host/host-process-output-stream.zh-CN.md)
 - [`han.host:host-process-pid`](host/host-process-pid.zh-CN.md)
+
+## I
+
+- [`han.deflate:inflate-octets`](deflate/inflate-octets.zh-CN.md)
+- [`han.deflate:inflate-stream`](deflate/inflate-stream.zh-CN.md)
 
 ## J
 
@@ -174,6 +199,7 @@
 
 ## L
 
+- [`han.zip:list-entries`](zip/list-entries.zh-CN.md)
 - [`han.os:load-lines`](os/load-lines.zh-CN.md)
 - [`han.os:load-string`](os/load-string.zh-CN.md)
 
@@ -188,10 +214,19 @@
 - [`han.args:make-args-result`](args/make-args-result.zh-CN.md)
 - [`han.args:make-args-spec`](args/make-args-spec.zh-CN.md)
 - [`han.source:make-char-source`](source/make-char-source.zh-CN.md)
+- [`han.digest:make-crc32-context`](digest/make-crc32-context.zh-CN.md)
 - [`han.host:make-host-process`](host/make-host-process.zh-CN.md)
 - [`han.json:make-json-object`](json/make-json-object.zh-CN.md)
+- [`han.digest:make-sha256-context`](digest/make-sha256-context.zh-CN.md)
 - [`han.source:make-source-mark`](source/make-source-mark.zh-CN.md)
 - [`han.source:make-source-span`](source/make-source-span.zh-CN.md)
+- [`han.zip:map-entry-chunks`](zip/map-entry-chunks.zh-CN.md)
+- [`han.deflate:map-inflated-chunks`](deflate/map-inflated-chunks.zh-CN.md)
+
+## O
+
+- [`han.digest:octets-to-hex`](digest/octets-to-hex.zh-CN.md)
+- [`han.zip:open-archive`](zip/open-archive.zh-CN.md)
 
 ## P
 
@@ -214,6 +249,7 @@
 
 ## R
 
+- [`han.zip:read-entry`](zip/read-entry.zh-CN.md)
 - [`han.json:read-json-file`](json/read-json-file.zh-CN.md)
 - [`han.path:relative-path`](path/relative-path.zh-CN.md)
 - [`han.os:require-env`](os/require-env.zh-CN.md)
@@ -228,6 +264,12 @@
 ## S
 
 - [`han.json:set-json`](json/set-json.zh-CN.md)
+- [`han.digest:sha256-file`](digest/sha256-file.zh-CN.md)
+- [`han.digest:sha256-finalize`](digest/sha256-finalize.zh-CN.md)
+- [`han.digest:sha256-octets`](digest/sha256-octets.zh-CN.md)
+- [`han.digest:sha256-stream`](digest/sha256-stream.zh-CN.md)
+- [`han.digest:sha256-string`](digest/sha256-string.zh-CN.md)
+- [`han.digest:sha256-update`](digest/sha256-update.zh-CN.md)
 - [`han.host:shell-command-argv`](host/shell-command-argv.zh-CN.md)
 - [`han.source:source-advance-n`](source/source-advance-n.zh-CN.md)
 - [`han.source:source-consume-char-if`](source/source-consume-char-if.zh-CN.md)
@@ -261,21 +303,34 @@
 
 - [`han.host:unicode-scalar-char`](host/unicode-scalar-char.zh-CN.md)
 - [`han.host:unsupported-host-function`](host/unsupported-host-function.zh-CN.md)
+- [`han.zip:unsupported-zip-feature`](zip/unsupported-zip-feature.zh-CN.md)
 
 ## V
 
+- [`han.zip:verify-archive`](zip/verify-archive.zh-CN.md)
 - [`han.args:version`](args/version.zh-CN.md)
+- [`han.deflate:version`](deflate/version.zh-CN.md)
+- [`han.digest:version`](digest/version.zh-CN.md)
 - [`han.host:version`](host/version.zh-CN.md)
 - [`han.json:version`](json/version.zh-CN.md)
 - [`han.os:version`](os/version.zh-CN.md)
 - [`han.path:version`](path/version.zh-CN.md)
 - [`han.source:version`](source/version.zh-CN.md)
 - [`han.test:version`](test/version.zh-CN.md)
+- [`han.zip:version`](zip/version.zh-CN.md)
 
 ## W
 
 - [`han.host:with-character-output-to-string`](host/with-character-output-to-string.zh-CN.md)
+- [`han.zip:with-open-archive`](zip/with-open-archive.zh-CN.md)
 - [`han.host:with-open-utf8-file`](host/with-open-utf8-file.zh-CN.md)
 - [`han.host:working-directory-pathname`](host/working-directory-pathname.zh-CN.md)
 - [`han.json:write-json`](json/write-json.zh-CN.md)
 - [`han.json:write-json-file`](json/write-json-file.zh-CN.md)
+
+## Z
+
+- [`han.zip:zip-error`](zip/zip-error.zh-CN.md)
+- [`han.zip:zip-format-error`](zip/zip-format-error.zh-CN.md)
+- [`han.zip:zip-integrity-error`](zip/zip-integrity-error.zh-CN.md)
+- [`han.zip:zip-limit-error`](zip/zip-limit-error.zh-CN.md)

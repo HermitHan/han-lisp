@@ -28,6 +28,8 @@
 | 数值 | 整数字面量解析为 Lisp 整数，带小数点或指数的数解析为双精度浮点数。 |
 | `true`、`false`、`null` | 分别对应 `t`、`nil`、`:null`。 |
 
+如果文档要求键名唯一，解析时要检查[解码后重复的键](../reference/json/parse-json.zh-CN.md)。生成哈希表后已无法判断一个键出现过几次。核对文档摘要时，先用 [`sha256-file`](../reference/digest/sha256-file.zh-CN.md) 或 [`sha256-octets`](../reference/digest/sha256-octets.zh-CN.md) 校验原始字节。重新编码可能改变空白、转义写法或键的顺序。
+
 ## 构建并输出文档
 
 每个字段用一个 cons 表示，`car` 是字符串键，`cdr` 就是字段的完整值。不给构造器传键值对即可创建空对象。用 `(han.json:json-array)` 创建空数组。Lisp 空列表的值为 `nil`，编码结果为 `false`。
@@ -71,7 +73,7 @@
 | [`(encode-json value &key (indent 2))`](../reference/json/encode-json.zh-CN.md) | 返回 JSON 文本字符串。 |
 | [`(write-json value stream &key (indent 2))`](../reference/json/write-json.zh-CN.md) | 写入字符输出流，返回传入的值。 |
 | [`(write-json-file path value &key (indent 2))`](../reference/json/write-json-file.zh-CN.md) | 创建缺少的父目录，并以 UTF-8 写文件。目标存在时会覆盖。返回传入的路径。 |
-| `json-error` | JSON 语法错误或值无法表示时使用的条件类型。可通过 `handler-case` 捕获并向调用方报告。 |
+| [`json-error`](../reference/json/json-error.zh-CN.md) | JSON 语法错误或值无法表示时使用的条件类型。可通过 `handler-case` 捕获并向调用方报告。 |
 | [`(help &optional stream)`](../reference/json/help.zh-CN.md)、[`(version &optional stream)`](../reference/json/version.zh-CN.md) | 返回帮助文本或包版本字符串，默认也打印到标准输出。传入 `nil` 可以只取返回值。 |
 
 [导出声明](../../json/package.lisp) · [实现](../../json/core.lisp) · [回归测试](../../json/test.lisp)

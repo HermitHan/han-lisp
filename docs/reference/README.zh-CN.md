@@ -10,9 +10,9 @@
 | `;; => values (NIL T)` | 依次返回 `NIL` 和 `T`；`values ()` 表示不返回任何值。 |
 | `;; signals han.json:json-error` | 调用触发此类型的错误或其子类型。 |
 
-例如，[`get-json`](json/get-json.zh-CN.md) 演示如何区分值为假的字段与不存在的字段；[`get-arg`](args/get-arg.zh-CN.md) 演示如何从返回值识别选项冲突。要执行整本参考手册的示例，见[开发者手册](../developer/workflow.zh-CN.md#验证符号参考)。
+[`get-json`](json/get-json.zh-CN.md) 演示如何区分假值和缺失字段，[`get-arg`](args/get-arg.zh-CN.md) 演示如何识别选项冲突。读取压缩数据时，[`read-entry`](zip/read-entry.zh-CN.md) 返回单个成员的字节，[`verify-archive`](zip/verify-archive.zh-CN.md) 逐项核验整个 ZIP。执行全部示例的方法见[开发者手册](../developer/workflow.zh-CN.md#验证符号参考)。
 
-[`han.args`](#args) · [`han.host`](#host) · [`han.json`](#json) · [`han.os`](#os) · [`han.path`](#path) · [`han.source`](#source) · [`han.test`](#test)
+[`han.args`](#args) · [`han.deflate`](#deflate) · [`han.digest`](#digest) · [`han.host`](#host) · [`han.json`](#json) · [`han.os`](#os) · [`han.path`](#path) · [`han.source`](#source) · [`han.test`](#test) · [`han.zip`](#zip)
 
 ## Args
 
@@ -30,6 +30,29 @@
 | 单个绑定 | [`arg-binding`](args/arg-binding.zh-CN.md) · [`arg-binding-p`](args/arg-binding-p.zh-CN.md) · [`make-arg-binding`](args/make-arg-binding.zh-CN.md) · [`arg-binding-name`](args/arg-binding-name.zh-CN.md) · [`arg-binding-spec`](args/arg-binding-spec.zh-CN.md) · [`arg-binding-value`](args/arg-binding-value.zh-CN.md) · [`arg-binding-status`](args/arg-binding-status.zh-CN.md) |
 | 绑定结果 | [`args-result`](args/args-result.zh-CN.md) · [`args-result-p`](args/args-result-p.zh-CN.md) · [`make-args-result`](args/make-args-result.zh-CN.md) · [`args-result-spec`](args/args-result-spec.zh-CN.md) · [`args-result-input`](args/args-result-input.zh-CN.md) · [`args-result-builtin-bindings`](args/args-result-builtin-bindings.zh-CN.md) · [`args-result-bindings`](args/args-result-bindings.zh-CN.md) · [`args-result-diagnostics`](args/args-result-diagnostics.zh-CN.md) |
 | 包信息 | [`help`](args/help.zh-CN.md) · [`version`](args/version.zh-CN.md) |
+
+## Deflate
+
+[包用法](../user/deflate.zh-CN.md)
+
+| 用途 | 符号 |
+| --- | --- |
+| 精确输入区间 | [`inflate-octets`](deflate/inflate-octets.zh-CN.md) · [`inflate-stream`](deflate/inflate-stream.zh-CN.md) · [`map-inflated-chunks`](deflate/map-inflated-chunks.zh-CN.md) |
+| 错误条件 | [`deflate-error`](deflate/deflate-error.zh-CN.md) · [`deflate-limit-error`](deflate/deflate-limit-error.zh-CN.md) |
+| 包信息 | [`help`](deflate/help.zh-CN.md) · [`version`](deflate/version.zh-CN.md) |
+
+## Digest
+
+[包用法](../user/digest.zh-CN.md)
+
+| 用途 | 符号 |
+| --- | --- |
+| SHA-256 | [`sha256-string`](digest/sha256-string.zh-CN.md) · [`sha256-octets`](digest/sha256-octets.zh-CN.md) · [`sha256-stream`](digest/sha256-stream.zh-CN.md) · [`sha256-file`](digest/sha256-file.zh-CN.md) |
+| 增量 SHA-256 | [`make-sha256-context`](digest/make-sha256-context.zh-CN.md) · [`sha256-update`](digest/sha256-update.zh-CN.md) · [`sha256-finalize`](digest/sha256-finalize.zh-CN.md) |
+| CRC-32 | [`crc32-octets`](digest/crc32-octets.zh-CN.md) · [`crc32-stream`](digest/crc32-stream.zh-CN.md) · [`crc32-file`](digest/crc32-file.zh-CN.md) |
+| 增量 CRC-32 | [`make-crc32-context`](digest/make-crc32-context.zh-CN.md) · [`crc32-update`](digest/crc32-update.zh-CN.md) · [`crc32-finalize`](digest/crc32-finalize.zh-CN.md) |
+| 十六进制转换 | [`octets-to-hex`](digest/octets-to-hex.zh-CN.md) · [`hex-to-octets`](digest/hex-to-octets.zh-CN.md) |
+| 包信息 | [`help`](digest/help.zh-CN.md) · [`version`](digest/version.zh-CN.md) |
 
 ## Host
 
@@ -97,3 +120,15 @@
 | 登记与运行 | [`deftest`](test/deftest.zh-CN.md) · [`run-test`](test/run-test.zh-CN.md) · [`run-all-tests`](test/run-all-tests.zh-CN.md) · [`*tests*`](test/var-tests.zh-CN.md) · [`reset-tests`](test/reset-tests.zh-CN.md) |
 | 断言 | [`check-true`](test/check-true.zh-CN.md) · [`check-false`](test/check-false.zh-CN.md) · [`check-equal`](test/check-equal.zh-CN.md) · [`check-error`](test/check-error.zh-CN.md) |
 | 包信息 | [`help`](test/help.zh-CN.md) · [`version`](test/version.zh-CN.md) |
+
+## Zip
+
+[包用法](../user/zip.zh-CN.md)
+
+| 用途 | 符号 |
+| --- | --- |
+| 打开与关闭 | [`with-open-archive`](zip/with-open-archive.zh-CN.md) · [`open-archive`](zip/open-archive.zh-CN.md) · [`close-archive`](zip/close-archive.zh-CN.md) |
+| 目录与元数据 | [`archive-comment-length`](zip/archive-comment-length.zh-CN.md) · [`list-entries`](zip/list-entries.zh-CN.md) · [`find-entry`](zip/find-entry.zh-CN.md) · [`entry-name`](zip/entry-name.zh-CN.md) · [`entry-method`](zip/entry-method.zh-CN.md) · [`entry-compressed-size`](zip/entry-compressed-size.zh-CN.md) · [`entry-size`](zip/entry-size.zh-CN.md) · [`entry-crc32`](zip/entry-crc32.zh-CN.md) · [`entry-external-attributes`](zip/entry-external-attributes.zh-CN.md) |
+| 读取与校验 | [`read-entry`](zip/read-entry.zh-CN.md) · [`map-entry-chunks`](zip/map-entry-chunks.zh-CN.md) · [`verify-archive`](zip/verify-archive.zh-CN.md) |
+| 错误条件 | [`zip-error`](zip/zip-error.zh-CN.md) · [`zip-format-error`](zip/zip-format-error.zh-CN.md) · [`zip-integrity-error`](zip/zip-integrity-error.zh-CN.md) · [`zip-limit-error`](zip/zip-limit-error.zh-CN.md) · [`unsupported-zip-feature`](zip/unsupported-zip-feature.zh-CN.md) |
+| 包信息 | [`help`](zip/help.zh-CN.md) · [`version`](zip/version.zh-CN.md) |

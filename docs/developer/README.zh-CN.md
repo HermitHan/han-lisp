@@ -6,17 +6,18 @@ Han 把命令行程序反复面对的问题放在各自的包里。决定一段�
 
 ## 系统怎样装配
 
-[han.asd](../../han.asd) 按 `test → host → source → os → path → json → args` 串行加载运行系统。这是装配顺序。实际调用中，`han.os` 将进程操作交给 `han.host`，`han.path` 将文件系统操作交给它，`han.args` 可以从它取得当前进程的 argv。传入显式 argv 可以在 REPL 中重放命令行。JSON 解析器用字符串和整数偏移量递归下降；`han.source` 则是供解析器作者选用的独立游标。
+[han.asd](../../han.asd) 按 `test → host → digest → deflate → zip → source → os → path → json → args` 串行加载运行系统。这是装配顺序。实际调用中，`han.os` 将进程操作交给 `han.host`，`han.path` 将文件系统操作交给它，`han.args` 可以从它取得当前进程的 argv。传入显式 argv 可以在 REPL 中重放命令行。JSON 解析器用字符串和整数偏移量递归下降；`han.source` 则是供解析器作者选用的独立游标。
 
 每个包的 `package.lisp` 声明导出符号，并提供 REPL 的 `help` 与 `version`。[han.dev.asd](../../han.dev.asd) 另行列出实现文件和各包测试，并声明 UIOP 依赖。新增实现文件时要检查两份 ASDF 清单。测试框架本身属于运行系统，库自带的测试用例由开发系统登记。
 
 ## 可移植性边界
 
-除 `han.host` 外，六个运行时包共用一套 ANSI Common Lisp 实现。读入期条件分支、具体实现的包和操作系统约定都放在[宿主层](../../host/)；两份 ASDF 清单的条件分支只选择宿主文件。标准 CL 已经定义、且含义由本包决定的操作可以留在本包，例如输出 JSON、拼接 pathname 组件，或在写 JSON 文件前要求建立父目录。审查时先问两件事：**谁定义这条规则？调用方可以依赖什么？**
+除 `han.host` 外，九个运行时包共用一套 ANSI Common Lisp 实现。读入期条件分支、具体实现的包和操作系统约定都放在[宿主层](../../host/)；两份 ASDF 清单的条件分支只选择宿主文件。标准 CL 已经定义、且含义由本包决定的操作可以留在本包，例如输出 JSON、拼接 pathname 组件，或在写 JSON 文件前要求建立父目录。审查时先问两件事：**谁定义这条规则？调用方可以依赖什么？**
 
 | 操作 | 上层保证 | 宿主职责与保留的差异 |
 | --- | --- | --- |
 | JSON 与 UTF-8 文件 | [JSON 包](../../json/core.lisp)负责 ASCII 语法、转义、代理对和十进制数。[文本读取](../../os/io.lisp)也接受调用方已经打开的字符流。 | [字符映射](../../host/characters.lisp)只转换可表示的 Unicode 标量；非法转义和无法映射的字符在 JSON 层发出 `han.json:json-error`。[UTF-8 文件入口](../reference/host/with-open-utf8-file.zh-CN.md)指定外部编码；传入的流沿用自身编码。非法文件字节由流解码器处理。浮点数的精度以及合法的输出写法可以因实现而异。 |
+| 摘要、DEFLATE 与 ZIP | [文件摘要](../reference/digest/sha256-file.zh-CN.md)按原始字节计算。[字符串摘要](../reference/digest/sha256-string.zh-CN.md)与 [ZIP 名称](../user/zip.zh-CN.md)的 UTF-8 规则分别由所属包实现。DEFLATE 只处理字节。 | [宿主层](../../host/characters.lisp)负责字符与 Unicode 标量之间的映射。摘要和解码器要求二进制流报告的元素类型与 `(unsigned-byte 8)` 等价。实现可能把较窄的请求拓宽到 8 位，因此要检查打开后的流。 |
 | 程序查找与 shell 选择 | [han.os](../../os/)决定调用方得到文本、行列表还是进程句柄。显式传入 argv 列表时，各参数按原值传递。 | [程序查找](../reference/host/find-executable.zh-CN.md)负责 Unix 的 PATH 分隔符、空条目和备用目录，按搜索顺序返回每个匹配的名称字符串，相同字符串只返回一次。执行权限由操作系统在启动时判定。[shell 参数构造](../reference/host/shell-command-argv.zh-CN.md)负责选取 shell 和传入 `-c`。本机 PATH、安装的软件和实际 shell 的行为都可能不同。 |
 | 工作目录与路径 | [han.path](../../path/core.lisp)按 pathname 组件拼接、比较路径；字符串形式的目录组件表示一级绝对目录。 | 相对路径需要默认基准时，以及内部辅助函数构造 `*WORKDIR*` 绑定时，都会[取得工作目录 pathname](../reference/host/working-directory-pathname.zh-CN.md)，失败会报错；[cwd](../reference/host/cwd.zh-CN.md)则返回名称字符串或 `nil`。若逻辑路径需要上行，[relative-path](../reference/path/relative-path.zh-CN.md) 返回绝对目标。原生路径拼写、通配支持以及目录实际内容取决于宿主。对于有名称的物理文件，若显式的 `:unspecific` 类型导致转换失败，`han.path` 用缺省类型重试；仍无法表示时发出 `file-error`。这条规则在包内用 ANSI CL 实现。[路径转字符串](../reference/path/to-namestring.zh-CN.md) |
 | 原子替换普通文件 | 应用决定哪些条目允许覆盖，写好暂存文件，并保护目录项及其父目录，避免其他写入者在切换期间改动它们。 | [`atomic-replace-file`](../reference/host/atomic-replace-file.zh-CN.md) 接受两个字面文件名字符串。宿主层的共用代码检查已有条目的类型与文件标识，适配器通过一次文件系统重命名把暂存文件切换到准确的目标名称。已打开旧文件的读者可继续读旧内容。要保证断电持久化，还需要分别同步文件和目录。 |
@@ -37,6 +38,12 @@ LispWorks 用原生进程接口直接启动目标程序。显式指定工作目�
 
 在 macOS 和 Linux 上，LispWorks 后端应在指定的子进程目录启动调用方选定的程序。测试 `"./worker"` 和 `:directory` 时，在父、子目录分别放入不同的同名程序，并验证实际启动了哪一个。还要向原生程序核对原始 `argv[0]`、环境变量和 PID。单看正常退出码无法区分两个程序。[LispWorks 适配器](../../host/lispworks.lisp) · [异步进程接口](../reference/host/run-program.zh-CN.md)
 
+### Apple Silicon 上的 CCL 进程退出
+
+在 Apple Silicon Mac 上用 macOS 26.6.2 和 CCL 1.14 执行[子进程示例](../reference/host/host-process-error-stream.zh-CN.md)时，运行示例的 Lisp 进程偶尔会在输出预期结果后异常退出。一次记录中，校验器收到了示例通过标记，同时记录到 `Fatal error: Mach exception`、`exception stack exhausted (deep nested faults)` 和进程退出码 255。该状态来自运行示例的 Lisp 进程，示例内的 shell 是另一个进程。故障的初始触发点尚未确认。
+
+检查进程退出状态和输出两项。即便重跑通过，也请保留首次异常的标准输出、标准错误、退出状态、示例、系统版本和 CCL 版本。任务可能已经产生外部效果，自动重试前要先判断重复执行是否安全。
+
 ## 各包的设计与边界
 
 | 包 | 设计依据、源码位置及扩展边界 |
@@ -47,7 +54,20 @@ LispWorks 用原生进程接口直接启动目标程序。显式指定工作目�
 | [han.source](../../source/char-source.lisp) | 将字符移动和位置记账放在同一处。每个游标持有输入的副本与自己的标识。标记保存索引、行、列，区间保存同一来源的起止偏移。修改跨行读取或回退时要同时检查这三项。引号、注释或其他词法规则由使用游标的解析器解释。 |
 | [han.args](../../args/) | 保留规格、原始输入、绑定结果三种可单独检查的对象。分词只认识 argv 的形状，绑定才结合规格解释它，查询再解析引用型默认值。应用决定如何展示诊断、怎样从环境构造内置绑定。各步对应的文件见下例。 |
 | [han.json](../../json/core.lisp) | 编解码共享一套 Lisp 表示。对象是字符串键的哈希表，数组是向量，假值是 `nil`，空值是 `:null`。查询保留存在标志，写对象时按键排序。格式错误在这一层报告为 `json-error`；“配置必须含有哪个字段”由读取该配置的应用验证。 |
+| [han.digest](../../digest/) | [SHA-256](../../digest/sha256.lisp) 的上下文复用工作数组，只缓存不足一块的输入。[CRC-32 和十六进制转换](../../digest/core.lisp)处理字节。只有字符串摘要进行 UTF-8 编码。文件是否可信由应用判断。 |
+| [han.deflate](../../deflate/) | [位读取与码表](../../deflate/codes.lisp)和[块解码](../../deflate/inflate.lisp)只处理原始 DEFLATE。维护 32 KiB 滑动窗口，向调用者借出只读缓冲区。输入范围和输出上限由调用者给出。 |
+| [han.zip](../../zip/) | [目录解析](../../zip/directory.lisp)验证文件名、本地头和区间。[读取器](../../zip/reader.lisp)持有文件流并组合解码器与 CRC。成员名始终是包内字符串，不交给宿主路径解析器。 |
 | [han.test](../../test/core.lisp) | 用一个可动态绑定的用例表保存名字和函数。重新定义同名符号会替换登记项，适合在 REPL 中修改后重跑。断言和运行器归此包，具体行为的回归用例放在被测模块的 `test.lisp`，例如 [args/test.lisp](../../args/test.lisp)。 |
+
+## 从 ZIP 目录追到成员内容
+
+打开归档时，在文件尾查找唯一符合注释长度的结束记录，检查中央目录的大小和条目数。每个成员都要与本地头核对，再按偏移排序排除重叠。声明的展开大小先受单项与总量限制。此时尚未验证成员正文，目录可复用于多次查询。
+
+读取器核对本地头与中央目录中的时间、日期和所需解压版本。它允许未指定文件类型的成员，但无论创建平台为何，都会拒绝显式非普通文件类型、设备与重解析点。调用方可以检查[归档注释长度](../reference/zip/archive-comment-length.zh-CN.md)与成员的 [32 位外部属性](../reference/zip/entry-external-attributes.zh-CN.md)，进一步要求归档无注释或成员显式标为普通文件。
+
+读取方法 8 的成员时，文件位置和压缩字节数限定解码器的输入。位读取器可以在这个区间内预读，但只有实际存在的位能组成有效码。短结束码后可以有末字节剩余位，不能多出整字节。字面量、未压缩块和回溯复制在写入前检查预算。重叠复制要按产生顺序向前进行，允许使用本次匹配刚写入的字节。[RFC 1951 第 3 节](https://www.rfc-editor.org/rfc/rfc1951.html#section-3)
+
+STORE 和 DEFLATE 统一走逐块 CRC 与长度校验。回调只在调用期间借用缓冲区。读完之前，外部写入或计算结果都应保存在临时状态。同一句柄可顺序读取多个成员，同一时刻只能进行一次内容读取，回调中再次读取或关闭该句柄会报错。异常展开时解除忙碌状态，后续读取重新定位。新增格式支持时先查 [ZIP 规范](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT)，同时更新目录检查、读取路径、限额、损坏输入测试和[用户手册](../user/zip.zh-CN.md)。
 
 ## 跟一次参数冲突
 

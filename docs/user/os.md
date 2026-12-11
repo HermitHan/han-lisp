@@ -23,6 +23,8 @@ Supply an existing stream to consume just part of it and continue from the same 
 
 `keep-read` uses the Common Lisp reader. Use it for Lisp data with the intended reader settings. `keep-read-line` is suitable for ordinary text.
 
+For a file digest, use [`han.digest:sha256-file`](../reference/digest/sha256-file.md) to hash the original bytes. Hashing the result of `load-string` can leave out a final newline.
+
 ## Pass arguments to a program
 
 A command list keeps the program name and every argument separate. To supply literal text on stdin, pass a character stream.

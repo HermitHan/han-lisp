@@ -41,7 +41,7 @@
 
 ## 从仓库运行全套测试
 
-[GitHub Actions 工作流](../../.github/workflows/ci.yml) 在 Apple Silicon macOS 和 x86-64 Ubuntu 上分别测试 SBCL、启用 Unicode 的 ECL 和 CCL 1.14。每组先运行[库测试](../../scripts/check-suite.lisp)，再用新进程执行[符号文档示例校验](../../scripts/check-reference.lisp)。库测试失败、没有登记用例或示例校验失败，都会使该组报错。可以在 Actions 页面按系统和实现查看结果。发版时，LispWorks 在 macOS 的 Personal Listener 和 Linux 专业版中验收。
+[Han tests](../../.github/workflows/ci.yml) 在推送到 `main`、创建或更新 PR 时运行，也可手动触发。Apple Silicon macOS 和 x86-64 Ubuntu 各测 SBCL、启用 Unicode 的 ECL 和 CCL 1.14。每组都验证 [ZIP 样例与差分结果](#验证摘要和压缩数据)、[文档链接与手册示例](#验证文档导航和手册示例)、[库测试](../../scripts/check-suite.lisp)和[符号参考](#验证符号参考)。任一检查失败或库套件为空，作业就会失败。发版时还在 macOS 的 LispWorks Personal Listener 和 Linux 的 LispWorks Professional 上验收。
 
 另起进程运行。用例会调用 Unix 工具并操作文件，需要可写的临时目录与 ASDF 缓存，以及常用的 Unix 命令。以下命令在出现失败或没有登记任何用例时返回非零退出码。
 
@@ -116,6 +116,18 @@ python3 scripts/check-host-boundaries.py --listener
 
 在 CCL 1.14 上，探针还会断言非法续字节样本返回一个 U+FFFD，文件末尾截断的样本因字符串未闭合而触发 JSON 错误。
 
+## 验证文档导航和手册示例
+
+[文档检查脚本](../../scripts/check-docs.py)核对双语页面互链、同语言导航、仓库内链接、章节锚点和源码行号范围，并检查每个包的用户手册是否链接到它的所有符号页。它不会访问外部网站。下面三条命令各自选择一个实现，使用 Python 3.10 及以上版本的标准库。
+
+```sh
+python3 scripts/check-docs.py
+python3 scripts/check-docs.py --implementation ecl
+python3 scripts/check-docs.py --implementation ccl --lisp "$CCL_BIN"
+```
+
+README 和手册中的 `lisp` 示例须在两种语言中保持一致。每个示例独立运行，末行沿用下节的结果或错误标注。需要手工设置路径或在指定 Listener 中执行的准备步骤使用 `lisp manual` 围栏。检查器比对两版的准备代码，但不在批处理中执行它。
+
 ## 验证符号参考
 
 在仓库根目录分别运行 `sbcl --script scripts/check-reference.lisp`、`ecl -norc -shell scripts/check-reference.lisp` 和 `"$CCL_BIN" --no-init --batch --quiet --load scripts/check-reference.lisp`。[校验脚本](../../scripts/check-reference.lisp)根据实际导出符号核对两种语言的条目，以及每个语言版本的包索引和字母索引。脚本逐对比较符号名、签名、示例代码及预期结果。每次运行校验脚本时，每个相同的示例只执行一次，由选定的 Lisp 实现另启进程加载当前仓库并运行。
@@ -129,3 +141,27 @@ python3 scripts/check-host-boundaries.py --listener
 - `;; => "Ada"` 用 Common Lisp 的 `equal` 核对主返回值，字符串区分大小写。它不核对次要返回值。
 - `;; => values (NIL T)` 核对全部返回值、顺序和个数。用 `values ()` 表示零个返回值，`values (NIL)` 表示一个值为 `NIL` 的返回值。
 - `;; signals han.json:json-error` 要求最后一个顶层表达式触发指定类型的错误，子类型也匹配。写出具体的条件类型；正常返回或引发其他类型都会失败。把可能出错的准备步骤写成前面的顶层表达式，避免建测试数据时出错也被当成预期结果。
+
+## 验证摘要和压缩数据
+
+常规套件包含[摘要](../../digest/test.lisp)、[DEFLATE](../../deflate/test.lisp)和 [ZIP](../../zip/test.lisp) 的字节向量、错误输入和限额用例，离线即可运行。[ZIP 示例文件](../../zip/fixtures/README.zh-CN.md)另有复建校验。
+
+在仓库目录使用 Python 3.10 或更高版本可以做独立差分验证。生成器只用标准库。用 zlib 对照原始 DEFLATE 的输出、输入边界和 CRC-32，用 hashlib 对照 SHA-256，再随机访问由 zipfile 写入的混合归档。每组 CI 都按默认种子 1951 生成 1,024 份原始 DEFLATE 输入和 128 个混合 ZIP 成员。日志记录种子和 zlib 版本，可传 `--seed` 选择其他种子。可正确解码的变异输入数量可能因 zlib 版本而异。CI 只读取并比对仓库内的五个 ZIP 样例，真实大包与性能测量留在单独的验收环境。
+
+```sh
+python3 zip/fixtures/build-fixtures.py
+python3 scripts/check-data.py
+python3 scripts/check-data.py --implementation ecl --lisp "$HOME/.local/bin/ecl"
+python3 scripts/check-data.py --implementation ccl --lisp "$CCL_BIN"
+python3 scripts/check-data.py --implementation lispworks --lisp "$LW_BIN"
+```
+
+上述 LispWorks 命令使用专业版。使用 Personal 时，先用 `python3 scripts/check-data.py --prepare /tmp/han-data-input` 生成一份新目录，再在 Listener 中按实际绝对路径执行以下两步。目录路径末尾保留斜杠。
+
+```lisp manual
+(in-package :cl-user)
+(defparameter *han-check-data-directory* #P"/tmp/han-data-input/")
+(load "/path/to/han-lisp/scripts/check-data.lisp")
+```
+
+大样本在仓库外保留可信副本。按中央目录顺序逐项对照名称、压缩长度、展开长度、CRC-32、SHA-256 和实际字节，再用同一句柄打乱顺序重复读取选定成员。目录解析、按需读取、全包校验分别计时，记录实现、硬件、样本摘要、实际耗时、CPU 时间及可取得的内存统计。即使大样本只采用 DEFLATE，也要用小样本独立检查 STORE 等其他能力。

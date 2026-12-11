@@ -1,20 +1,22 @@
 # Han Lisp
 
-[English](README.md) · [文档](docs/README.zh-CN.md) · [快速开始](#加载并试用) · [设计哲学](#设计哲学) · [包与分工](#包与分工)
+[English](README.md) · [文档](docs/README.zh-CN.md) · [快速开始](#加载并试用) · [设计哲学](#设计哲学) · [包与分工](#包与分工) · [运行测试](#运行测试)
 
-Han 是一个用于编写命令行工具的 Common Lisp 基础库。从解析参数、定位输入文件，到启动子进程、读取它输出的 JSON，这些常用操作都可以交给 Han。七个包通过一个 ASDF 系统 `han` 一起加载。
+Han 是一个用于编写命令行工具的 Common Lisp 基础库。它可以解析参数、定位文件、运行子进程、处理 JSON，也可以计算文件摘要和按需读取 ZIP 成员。十个包通过一个 ASDF 系统 `han` 一起加载。
 
 ## 文档
 
 - **[用户手册](docs/user/README.zh-CN.md)** 介绍怎样在自己的项目里加载 Han，以及怎样组合使用各个包，例如读取外部命令输出的 JSON。
 - **[公开符号参考](docs/reference/README.zh-CN.md)** 可以按包浏览，也可以用[字母索引](docs/reference/symbols.zh-CN.md)按名称查找。每个条目都说明用法，附有能在 REPL 里运行的示例。函数条目还说明参数和返回值。通过语言链接可以打开同一条目的英文版。
-- **[开发者手册](docs/developer/README.zh-CN.md)** 说明七个包怎样协作，并用一次命令行参数冲突演示怎样从行为找到源码、确定该改哪个包。具体的修改和验证步骤见[开发流程](docs/developer/workflow.zh-CN.md)。
+- **[开发者手册](docs/developer/README.zh-CN.md)** 说明各包怎样协作，并用一次命令行参数冲突演示怎样从行为找到源码、确定该改哪个包。具体的修改和验证步骤见[开发流程](docs/developer/workflow.zh-CN.md)。
 
 ## 加载并试用
 
-这份源码已在 Apple Silicon macOS 和 x86-64 Linux 上分别用 SBCL、LispWorks、启用 Unicode 的 ECL 26.5.5 和 64 位 Clozure CL（CCL）1.14 验证。v0.2.0 已支持 ECL，CCL 适配和 `han.host:atomic-replace-file` 从 v0.3.0 开始提供。项目固定使用 v0.2.0 时，请查阅[该标签的文档](https://github.com/HermitHan/han-lisp/blob/v0.2.0/docs/README.zh-CN.md)。
+这份源码已在 Apple Silicon macOS 和 x86-64 Linux 上分别用 SBCL、LispWorks、启用 Unicode 的 ECL 26.5.5 和 64 位 Clozure CL（CCL）1.14 验证。在 Apple Silicon 上用 CCL 启动子进程时，请留意[偶发的进程退出异常](docs/developer/README.zh-CN.md#apple-silicon-上的-ccl-进程退出)。
 
-从 [GitHub Releases](https://github.com/HermitHan/han-lisp/releases) 下载并解压所选版本的源码，也可以使用已有的源码目录。在 `han.asd` 所在目录启动 REPL 并加载 Han。下面以 SBCL 为例，其他实现的启动方式见用户手册。[各实现的加载方法](docs/user/README.zh-CN.md#把-han-加载到自己的程序里)
+摘要、原始 DEFLATE 解码和 ZIP 读取从 v0.4.0 开始提供。项目若固定使用 v0.3.0，请查阅[该版本的文档](https://github.com/HermitHan/han-lisp/blob/v0.3.0/docs/README.zh-CN.md)。
+
+从 [GitHub Releases](https://github.com/HermitHan/han-lisp/releases) 下载并解压所选版本的源码，也可以使用已有的源码目录。在 `han.asd` 所在目录启动 REPL 并加载 Han。下面以 SBCL 为例，其他实现见[各实现的加载方法](docs/user/README.zh-CN.md#把-han-加载到自己的程序里)。
 
 ```sh
 sbcl --load load-han.lisp
@@ -23,26 +25,38 @@ sbcl --load load-han.lisp
 在 REPL 里读一份配置。它明确关闭了重试，但没有指定超时时间。用 `multiple-value-list` 可以一起看到每次查询的两个返回值。
 
 ```lisp
-(defparameter *settings* (han.json:parse-json "{\"retry\":false}"))
-
-(multiple-value-list (han.json:get-json *settings* "retry"))
-;; => (NIL T)
-
-(multiple-value-list (han.json:get-json *settings* "timeout"))
-;; => (NIL NIL)
+(let ((settings (han.json:parse-json "{\"retry\":false}")))
+  (list (multiple-value-list (han.json:get-json settings "retry"))
+        (multiple-value-list (han.json:get-json settings "timeout"))))
+;; => ((NIL T) (NIL NIL))
 ```
 
 `get-json` 返回字段的值以及键是否存在。两次查询的第一个值都是 `NIL`，第二个值则区分了“显式设为假”和“没有设置”。
 
 要在自己的 ASDF 系统中使用 Han，让 ASDF 能找到本仓库，再把 `"han"` 加入系统的 `:depends-on` 列表。[在程序中加载 Han](docs/user/README.zh-CN.md#把-han-加载到自己的程序里)
 
+## 读取 ZIP 中的一个文件
+
+随源码提供的[示例 ZIP](zip/fixtures/README.zh-CN.md) 中，`data/repeat.bin` 用 DEFLATE 压缩了十次重复的 `abc`。下面只读取这个成员，对解码后的 30 个字节计算 SHA-256，无需将文件解压到磁盘。
+
+```lisp
+(let ((path (asdf:system-relative-pathname "han" "zip/fixtures/example.zip")))
+  (han.zip:with-open-archive (archive path)
+    (han.digest:sha256-octets (han.zip:read-entry archive "data/repeat.bin"))))
+;; => "ebae678bcd141cc9b9d532b264f854096b645af41490c787218299e1bbc6510e"
+```
+
+`read-entry` 在返回前核对该成员的长度和 CRC。处理大文件时可以[逐块计算摘要](docs/user/zip.zh-CN.md#在校验-crc-的同时计算-sha-256)。
+
 ## 设计哲学
 
-除 `han.host` 外，六个运行时包在所有平台和 Lisp 实现上共用一套 ANSI Common Lisp 源码。实现专属调用、操作系统约定，以及 `#+`、`#-` 这类平台或实现条件分支，统一放在 `han.host`。ASDF 选择 SBCL、LispWorks、ECL 或 CCL 适配器。例如，`han.json` 负责解析四位十六进制数、合并代理对；把所得 Unicode 标量映射为 Lisp 字符、以 UTF-8 打开文件，则是宿主层的职责。
+除 `han.host` 外，九个运行时包在所有平台和 Lisp 实现上共用一套 ANSI Common Lisp 源码。实现专属调用、操作系统约定，以及 `#+`、`#-` 这类平台或实现条件分支，统一放在 `han.host`。ASDF 选择 SBCL、LispWorks、ECL 或 CCL 适配器。例如，`han.json` 负责解析四位十六进制数、合并代理对。宿主层负责把所得 Unicode 标量映射为 Lisp 字符，以及用 UTF-8 打开文件。
 
 Han 明确调用方可以依赖的行为。例如，`han.path:->namestring` 返回文件名字符串，宿主无法表示该 pathname 时发出文件错误。CLI 请求成功退出时，若刷新标准输出失败，退出码改为 1。程序查找仍遵循本机的搜索顺序，子进程的最终状态需等它结束后获取。具体保证见[开发者手册的可移植性边界](docs/developer/README.zh-CN.md#可移植性边界)。
 
 每新增一种宿主实现，就与已有后端一起回归。调整已有后端时，先复现具体缺陷。交付前还会把候选 Han 源码放进 TAFFISH 副本的 `vendor/han`，验证实际调用效果。[开发流程](docs/developer/workflow.zh-CN.md#验证-taffish-消费方)
+
+[摘要](docs/user/digest.zh-CN.md)、[DEFLATE 解码](docs/user/deflate.zh-CN.md)与 [ZIP 读取](docs/user/zip.zh-CN.md)均由库内的 Common Lisp 源码实现。加载和使用这些包无需在线安装依赖，也无需外部解压命令或密码库。
 
 ## 包与分工
 
@@ -53,15 +67,25 @@ Han 明确调用方可以依赖的行为。例如，`han.path:->namestring` 返�
 | [`han.os`](docs/user/os.zh-CN.md) | 读取文本、查询环境变量、获取外部命令的输出。 | [`run-program`](docs/reference/os/run-program.zh-CN.md) |
 | [`han.host`](docs/user/host.zh-CN.md) | 管理子进程、查询终端状态、为文件加锁或原子替换文件。 | [`atomic-replace-file`](docs/reference/host/atomic-replace-file.zh-CN.md) |
 | [`han.json`](docs/user/json.zh-CN.md) | 解析和写出 JSON，按键查询对象字段。 | [`get-json`](docs/reference/json/get-json.zh-CN.md) |
+| [`han.digest`](docs/user/digest.zh-CN.md) | 计算字节向量、二进制流和文件的 SHA-256 或 CRC-32。 | [`sha256-file`](docs/reference/digest/sha256-file.zh-CN.md) |
+| [`han.deflate`](docs/user/deflate.zh-CN.md) | 在指定输入范围和输出上限内解码原始 DEFLATE 流。 | [`inflate-octets`](docs/reference/deflate/inflate-octets.zh-CN.md) |
+| [`han.zip`](docs/user/zip.zh-CN.md) | 按名称读取 ZIP 成员，核对长度和 CRC。 | [`read-entry`](docs/reference/zip/read-entry.zh-CN.md) |
 | [`han.source`](docs/user/source.zh-CN.md) | 编写文本解析器时移动字符游标、保存位置、截取原文。 | [`source-reset`](docs/reference/source/source-reset.zh-CN.md) |
 | [`han.test`](docs/user/test.zh-CN.md) | 定义用例、编写断言、运行已登记的测试。 | [`deftest`](docs/reference/test/deftest.zh-CN.md) |
 
 ## 运行测试
 
-推送到 `main` 或提交、更新 PR 时，GitHub Actions 会在 macOS 和 Linux 上分别使用 SBCL、ECL 和 CCL 运行库测试和双语符号文档示例。发版验收还会在两个平台上用 LispWorks 复测。[CI 配置](.github/workflows/ci.yml)
+推送到 `main`、创建或更新 PR，或手动触发 [Han tests](.github/workflows/ci.yml) 时，GitHub Actions 在 macOS 和 Linux 上分别测试 SBCL、启用 Unicode 的 ECL 和 CCL。发版验收另在两个平台上实测 LispWorks。
 
-- **库测试。** 在仓库根目录启动新的 REPL，加载 `load-han.dev.lisp`，再调用 `(han.test:run-all-tests)`。[终端命令与运行条件](docs/developer/workflow.zh-CN.md#从仓库运行全套测试)
-- **参考示例。** 在仓库根目录运行校验器，核对导出符号并执行参考页的示例。SBCL 用 `sbcl --script scripts/check-reference.lisp`，ECL 用 `ecl -norc -shell scripts/check-reference.lisp`，CCL 用 `"$CCL_BIN" --no-init --batch --quiet --load scripts/check-reference.lisp`，其中 `CCL_BIN` 指向内核。[示例的校验方式](docs/developer/workflow.zh-CN.md#验证符号参考)
+在仓库根目录用 SBCL 复现各项检查。文档链接与手册示例、ZIP 样例及差分检查使用 Python 3.10 及以上版本的标准库。加载和使用 Han 无需 Python。
+
+| 检查 | 命令 |
+| --- | --- |
+| [库测试](docs/developer/workflow.zh-CN.md#从仓库运行全套测试) | `sbcl --script scripts/check-suite.lisp` |
+| [双语符号参考与示例](docs/developer/workflow.zh-CN.md#验证符号参考) | `sbcl --script scripts/check-reference.lisp` |
+| [文档链接、README 与手册示例](docs/developer/workflow.zh-CN.md#验证文档导航和手册示例) | `python3 scripts/check-docs.py` |
+| [ZIP 样例文件](zip/fixtures/README.zh-CN.md) | `python3 zip/fixtures/build-fixtures.py` |
+| [摘要、DEFLATE 和 ZIP 差分测试](docs/developer/workflow.zh-CN.md#验证摘要和压缩数据) | `python3 scripts/check-data.py` |
 
 ## 来源与许可
 

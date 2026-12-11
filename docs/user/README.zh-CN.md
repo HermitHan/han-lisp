@@ -4,7 +4,7 @@
 
 ## 把 Han 加载到自己的程序里
 
-下面的命令会加载 Han 的七个包。使用终端时，请先进入 Han 仓库中 `han.asd` 所在的目录。
+下面的命令会加载 Han 的十个包。使用终端时，请先进入 Han 仓库中 `han.asd` 所在的目录。
 
 | Lisp 实现 | 加载方法 |
 | --- | --- |
@@ -15,7 +15,7 @@
 
 也可以直接用 ASDF 加载。在仓库目录下的 REPL 中依次求值。
 
-```lisp
+```lisp manual
 (require :asdf)
 (asdf:load-asd (truename "han.asd"))
 (asdf:load-system "han")
@@ -40,6 +40,12 @@
 
 第二个值说明这个字段确实存在。把 JSON 换成 `"{}"` 就会得到 `(NIL NIL)`。命令采用字符串列表，每个列表元素都是单独的参数，带空格的内容也能原样传递。
 
+## 选择字节接口
+
+- 对本地原始文件计算摘要，直接用 [`sha256-file`](../reference/digest/sha256-file.zh-CN.md)。文本读写可能改变换行。只有要对字符串的 UTF-8 编码计算摘要时才用 [`sha256-string`](../reference/digest/sha256-string.zh-CN.md)。
+- 要读 ZIP 中的文件，使用 [`han.zip`](zip.zh-CN.md)。它负责查找成员、选择解码方式、核对长度和 CRC。大成员可[逐块交给摘要上下文](zip.zh-CN.md#在校验-crc-的同时计算-sha-256)，回调收到的数据要等最后校验通过才能使用。
+- 如果调用方已经知道原始 DEFLATE 的输入范围，直接用 [`han.deflate`](deflate.zh-CN.md)。它不解析 ZIP、gzip 或 zlib 的容器头。
+
 ## 按任务查接口
 
 | 我想做什么 | 包手册 |
@@ -49,6 +55,9 @@
 | 构造路径、列举目录或复制文件 | [han.path](path.zh-CN.md) |
 | 管理子进程、查询终端状态、为文件加锁或原子替换文件 | [han.host](host.zh-CN.md) |
 | 读取配置或写出 JSON，保留假值与空值的区别 | [han.json](json.zh-CN.md) |
+| 计算字节向量、二进制流和文件的 SHA-256 或 CRC-32 | [han.digest](digest.zh-CN.md) |
+| 在指定输入范围和输出上限内解码原始 DEFLATE 流 | [han.deflate](deflate.zh-CN.md) |
+| 按名称读取 ZIP 成员，核对长度和 CRC | [han.zip](zip.zh-CN.md) |
 | 向前查看字符、回到保存的位置或取出刚识别的一段原文 | [han.source](source.zh-CN.md) |
 | 定义测试用例，用 Lisp 检查预期结果 | [han.test](test.zh-CN.md) |
 

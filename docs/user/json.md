@@ -28,6 +28,8 @@ Suppose a configuration lists jobs. The first job disables retries, sets the tim
 | Number | A Lisp integer for whole-number literals. A decimal point or exponent selects a double float. |
 | `true`, `false`, `null` | `t`, `nil`, `:null`, respectively. |
 
+If a format requires unique keys, check for [duplicate decoded keys](../reference/json/parse-json.md) during parsing. The resulting hash table cannot tell you how often a key appeared. To verify a document’s digest, check the original bytes with [`sha256-file`](../reference/digest/sha256-file.md) or [`sha256-octets`](../reference/digest/sha256-octets.md) first. Re-encoding may change whitespace, escape sequences or key order.
+
 ## Build and serialize a document
 
 Give each object field as a cons whose `car` is a string and whose `cdr` is the whole value. The constructor also works with zero pairs. Use `(han.json:json-array)` for an empty array. An empty Lisp list is `nil` and encodes as `false`.
@@ -71,7 +73,7 @@ Names below are exported by `han.json`.
 | [`(encode-json value &key (indent 2))`](../reference/json/encode-json.md) | Return the JSON text as a string. |
 | [`(write-json value stream &key (indent 2))`](../reference/json/write-json.md) | Write to a character output stream and return the input value. |
 | [`(write-json-file path value &key (indent 2))`](../reference/json/write-json-file.md) | Create missing parent directories and write UTF-8, replacing an existing file. Return the supplied path. |
-| `json-error` | Condition type for JSON syntax and unsupported values. Catch it with `handler-case` to report a malformed document. |
+| [`json-error`](../reference/json/json-error.md) | Condition type for JSON syntax and unsupported values. Catch it with `handler-case` to report a malformed document. |
 | [`(help &optional stream)`](../reference/json/help.md), [`(version &optional stream)`](../reference/json/version.md) | Return a help string or the package version string. Both also print to standard output by default. Pass `nil` to retrieve the string quietly. |
 
 [Package exports](../../json/package.lisp) · [Implementation](../../json/core.lisp) · [Regression tests](../../json/test.lisp)

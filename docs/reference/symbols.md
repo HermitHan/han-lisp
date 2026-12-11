@@ -4,7 +4,7 @@
 
 Names are sorted without their package prefix. Identical names in different packages have separate entries. `*` and `->` names appear under **Symbols**.
 
-[Symbols](#symbols) · [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w)
+[Symbols](#symbols) · [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [Z](#z)
 
 ## Symbols
 
@@ -18,6 +18,7 @@ Names are sorted without their package prefix. Identical names in different pack
 - [`han.path:absolute-pathname`](path/absolute-pathname.md)
 - [`han.path:absolute-pathname-p`](path/absolute-pathname-p.md)
 - [`han.host:append-utf8-line`](host/append-utf8-line.md)
+- [`han.zip:archive-comment-length`](zip/archive-comment-length.md)
 - [`han.args:arg-binding`](args/arg-binding.md)
 - [`han.args:arg-binding-name`](args/arg-binding-name.md)
 - [`han.args:arg-binding-p`](args/arg-binding-p.md)
@@ -93,9 +94,15 @@ Names are sorted without their package prefix. Identical names in different pack
 - [`han.test:check-error`](test/check-error.md)
 - [`han.test:check-false`](test/check-false.md)
 - [`han.test:check-true`](test/check-true.md)
+- [`han.zip:close-archive`](zip/close-archive.md)
 - [`han.host:configure-runtime-io`](host/configure-runtime-io.md)
 - [`han.host:copy-file`](host/copy-file.md)
 - [`han.path:copy-file`](path/copy-file.md)
+- [`han.digest:crc32-file`](digest/crc32-file.md)
+- [`han.digest:crc32-finalize`](digest/crc32-finalize.md)
+- [`han.digest:crc32-octets`](digest/crc32-octets.md)
+- [`han.digest:crc32-stream`](digest/crc32-stream.md)
+- [`han.digest:crc32-update`](digest/crc32-update.md)
 - [`han.os:current-directory`](os/current-directory.md)
 - [`han.host:current-process-id`](host/current-process-id.md)
 - [`han.host:current-user`](host/current-user.md)
@@ -104,6 +111,8 @@ Names are sorted without their package prefix. Identical names in different pack
 
 ## D
 
+- [`han.deflate:deflate-error`](deflate/deflate-error.md)
+- [`han.deflate:deflate-limit-error`](deflate/deflate-limit-error.md)
 - [`han.test:deftest`](test/deftest.md)
 - [`han.host:delete-directory-tree`](host/delete-directory-tree.md)
 - [`han.path:delete-directory-tree`](path/delete-directory-tree.md)
@@ -117,6 +126,12 @@ Names are sorted without their package prefix. Identical names in different pack
 ## E
 
 - [`han.json:encode-json`](json/encode-json.md)
+- [`han.zip:entry-compressed-size`](zip/entry-compressed-size.md)
+- [`han.zip:entry-crc32`](zip/entry-crc32.md)
+- [`han.zip:entry-external-attributes`](zip/entry-external-attributes.md)
+- [`han.zip:entry-method`](zip/entry-method.md)
+- [`han.zip:entry-name`](zip/entry-name.md)
+- [`han.zip:entry-size`](zip/entry-size.md)
 - [`han.host:escape-sh-token`](host/escape-sh-token.md)
 - [`han.os:escape-sh-token`](os/escape-sh-token.md)
 
@@ -124,6 +139,7 @@ Names are sorted without their package prefix. Identical names in different pack
 
 - [`han.host:file-exists-p`](host/file-exists-p.md)
 - [`han.path:file-exists-p`](path/file-exists-p.md)
+- [`han.zip:find-entry`](zip/find-entry.md)
 - [`han.host:find-executable`](host/find-executable.md)
 - [`han.os:find-executable`](os/find-executable.md)
 
@@ -137,12 +153,16 @@ Names are sorted without their package prefix. Identical names in different pack
 ## H
 
 - [`han.args:help`](args/help.md)
+- [`han.deflate:help`](deflate/help.md)
+- [`han.digest:help`](digest/help.md)
 - [`han.host:help`](host/help.md)
 - [`han.json:help`](json/help.md)
 - [`han.os:help`](os/help.md)
 - [`han.path:help`](path/help.md)
 - [`han.source:help`](source/help.md)
 - [`han.test:help`](test/help.md)
+- [`han.zip:help`](zip/help.md)
+- [`han.digest:hex-to-octets`](digest/hex-to-octets.md)
 - [`han.host:home-directory`](host/home-directory.md)
 - [`han.os:home-directory`](os/home-directory.md)
 - [`han.host:host-process`](host/host-process.md)
@@ -152,6 +172,11 @@ Names are sorted without their package prefix. Identical names in different pack
 - [`han.host:host-process-native-handle`](host/host-process-native-handle.md)
 - [`han.host:host-process-output-stream`](host/host-process-output-stream.md)
 - [`han.host:host-process-pid`](host/host-process-pid.md)
+
+## I
+
+- [`han.deflate:inflate-octets`](deflate/inflate-octets.md)
+- [`han.deflate:inflate-stream`](deflate/inflate-stream.md)
 
 ## J
 
@@ -172,6 +197,7 @@ Names are sorted without their package prefix. Identical names in different pack
 
 ## L
 
+- [`han.zip:list-entries`](zip/list-entries.md)
 - [`han.os:load-lines`](os/load-lines.md)
 - [`han.os:load-string`](os/load-string.md)
 
@@ -186,10 +212,19 @@ Names are sorted without their package prefix. Identical names in different pack
 - [`han.args:make-args-result`](args/make-args-result.md)
 - [`han.args:make-args-spec`](args/make-args-spec.md)
 - [`han.source:make-char-source`](source/make-char-source.md)
+- [`han.digest:make-crc32-context`](digest/make-crc32-context.md)
 - [`han.host:make-host-process`](host/make-host-process.md)
 - [`han.json:make-json-object`](json/make-json-object.md)
+- [`han.digest:make-sha256-context`](digest/make-sha256-context.md)
 - [`han.source:make-source-mark`](source/make-source-mark.md)
 - [`han.source:make-source-span`](source/make-source-span.md)
+- [`han.zip:map-entry-chunks`](zip/map-entry-chunks.md)
+- [`han.deflate:map-inflated-chunks`](deflate/map-inflated-chunks.md)
+
+## O
+
+- [`han.digest:octets-to-hex`](digest/octets-to-hex.md)
+- [`han.zip:open-archive`](zip/open-archive.md)
 
 ## P
 
@@ -212,6 +247,7 @@ Names are sorted without their package prefix. Identical names in different pack
 
 ## R
 
+- [`han.zip:read-entry`](zip/read-entry.md)
 - [`han.json:read-json-file`](json/read-json-file.md)
 - [`han.path:relative-path`](path/relative-path.md)
 - [`han.os:require-env`](os/require-env.md)
@@ -226,6 +262,12 @@ Names are sorted without their package prefix. Identical names in different pack
 ## S
 
 - [`han.json:set-json`](json/set-json.md)
+- [`han.digest:sha256-file`](digest/sha256-file.md)
+- [`han.digest:sha256-finalize`](digest/sha256-finalize.md)
+- [`han.digest:sha256-octets`](digest/sha256-octets.md)
+- [`han.digest:sha256-stream`](digest/sha256-stream.md)
+- [`han.digest:sha256-string`](digest/sha256-string.md)
+- [`han.digest:sha256-update`](digest/sha256-update.md)
 - [`han.host:shell-command-argv`](host/shell-command-argv.md)
 - [`han.source:source-advance-n`](source/source-advance-n.md)
 - [`han.source:source-consume-char-if`](source/source-consume-char-if.md)
@@ -259,21 +301,34 @@ Names are sorted without their package prefix. Identical names in different pack
 
 - [`han.host:unicode-scalar-char`](host/unicode-scalar-char.md)
 - [`han.host:unsupported-host-function`](host/unsupported-host-function.md)
+- [`han.zip:unsupported-zip-feature`](zip/unsupported-zip-feature.md)
 
 ## V
 
+- [`han.zip:verify-archive`](zip/verify-archive.md)
 - [`han.args:version`](args/version.md)
+- [`han.deflate:version`](deflate/version.md)
+- [`han.digest:version`](digest/version.md)
 - [`han.host:version`](host/version.md)
 - [`han.json:version`](json/version.md)
 - [`han.os:version`](os/version.md)
 - [`han.path:version`](path/version.md)
 - [`han.source:version`](source/version.md)
 - [`han.test:version`](test/version.md)
+- [`han.zip:version`](zip/version.md)
 
 ## W
 
 - [`han.host:with-character-output-to-string`](host/with-character-output-to-string.md)
+- [`han.zip:with-open-archive`](zip/with-open-archive.md)
 - [`han.host:with-open-utf8-file`](host/with-open-utf8-file.md)
 - [`han.host:working-directory-pathname`](host/working-directory-pathname.md)
 - [`han.json:write-json`](json/write-json.md)
 - [`han.json:write-json-file`](json/write-json-file.md)
+
+## Z
+
+- [`han.zip:zip-error`](zip/zip-error.md)
+- [`han.zip:zip-format-error`](zip/zip-format-error.md)
+- [`han.zip:zip-integrity-error`](zip/zip-integrity-error.md)
+- [`han.zip:zip-limit-error`](zip/zip-limit-error.md)

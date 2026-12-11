@@ -12,7 +12,7 @@
 
 ## 说明
 
-读取并解析 UTF-8 JSON 文档，行为与返回值同 `parse-json-file`。顶层可以是任何 JSON 值，包括数组和标量。非法 UTF-8 字节由宿主流的解码器处理。成功解码后的 JSON 语法错误触发 `json-error`，打开不存在的文件会发出文件错误。
+读取并解析 UTF-8 JSON 文档，行为与返回值同 `parse-json-file`。顶层可以是任何 JSON 值，包括数组和标量。对象中解码后重复的键按 [`parse-json`](parse-json.zh-CN.md) 的规则取最后一个值。非法 UTF-8 字节由宿主流的解码器处理。成功解码后的 JSON 语法错误触发 `json-error`，打开不存在的文件会发出文件错误。
 
 ## 示例
 

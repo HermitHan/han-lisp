@@ -10,9 +10,9 @@ Choose a package below, or use the alphabetical index if you only know the symbo
 | `;; => values (NIL T)` | Returns exactly `NIL` and `T` in that order. Use `values ()` for zero return values. |
 | `;; signals han.json:json-error` | The call signals this error type or a subtype. |
 
-For example, [`get-json`](json/get-json.md) distinguishes an explicitly false field from a missing one; [`get-arg`](args/get-arg.md) shows how to recognize a conflicting option. See the [developer workflow](../developer/workflow.md#verify-the-symbol-reference) to run the examples.
+[`get-json`](json/get-json.md) distinguishes an explicitly false field from a missing one. [`get-arg`](args/get-arg.md) shows how to recognize a conflicting option. For a ZIP, [`read-entry`](zip/read-entry.md) returns one member’s bytes and [`verify-archive`](zip/verify-archive.md) checks every member. See the [developer workflow](../developer/workflow.md#verify-the-symbol-reference) to run the examples.
 
-[`han.args`](#args) · [`han.host`](#host) · [`han.json`](#json) · [`han.os`](#os) · [`han.path`](#path) · [`han.source`](#source) · [`han.test`](#test)
+[`han.args`](#args) · [`han.deflate`](#deflate) · [`han.digest`](#digest) · [`han.host`](#host) · [`han.json`](#json) · [`han.os`](#os) · [`han.path`](#path) · [`han.source`](#source) · [`han.test`](#test) · [`han.zip`](#zip)
 
 ## Args
 
@@ -30,6 +30,29 @@ For example, [`get-json`](json/get-json.md) distinguishes an explicitly false fi
 | Bound argument | [`arg-binding`](args/arg-binding.md) · [`arg-binding-p`](args/arg-binding-p.md) · [`make-arg-binding`](args/make-arg-binding.md) · [`arg-binding-name`](args/arg-binding-name.md) · [`arg-binding-spec`](args/arg-binding-spec.md) · [`arg-binding-value`](args/arg-binding-value.md) · [`arg-binding-status`](args/arg-binding-status.md) |
 | Binding result | [`args-result`](args/args-result.md) · [`args-result-p`](args/args-result-p.md) · [`make-args-result`](args/make-args-result.md) · [`args-result-spec`](args/args-result-spec.md) · [`args-result-input`](args/args-result-input.md) · [`args-result-builtin-bindings`](args/args-result-builtin-bindings.md) · [`args-result-bindings`](args/args-result-bindings.md) · [`args-result-diagnostics`](args/args-result-diagnostics.md) |
 | Package information | [`help`](args/help.md) · [`version`](args/version.md) |
+
+## Deflate
+
+[Package guide](../user/deflate.md)
+
+| Task | Symbols |
+| --- | --- |
+| Exact input ranges | [`inflate-octets`](deflate/inflate-octets.md) · [`inflate-stream`](deflate/inflate-stream.md) · [`map-inflated-chunks`](deflate/map-inflated-chunks.md) |
+| Conditions | [`deflate-error`](deflate/deflate-error.md) · [`deflate-limit-error`](deflate/deflate-limit-error.md) |
+| Package information | [`help`](deflate/help.md) · [`version`](deflate/version.md) |
+
+## Digest
+
+[Package guide](../user/digest.md)
+
+| Task | Symbols |
+| --- | --- |
+| SHA-256 | [`sha256-string`](digest/sha256-string.md) · [`sha256-octets`](digest/sha256-octets.md) · [`sha256-stream`](digest/sha256-stream.md) · [`sha256-file`](digest/sha256-file.md) |
+| Incremental SHA-256 | [`make-sha256-context`](digest/make-sha256-context.md) · [`sha256-update`](digest/sha256-update.md) · [`sha256-finalize`](digest/sha256-finalize.md) |
+| CRC-32 | [`crc32-octets`](digest/crc32-octets.md) · [`crc32-stream`](digest/crc32-stream.md) · [`crc32-file`](digest/crc32-file.md) |
+| Incremental CRC-32 | [`make-crc32-context`](digest/make-crc32-context.md) · [`crc32-update`](digest/crc32-update.md) · [`crc32-finalize`](digest/crc32-finalize.md) |
+| Hexadecimal | [`octets-to-hex`](digest/octets-to-hex.md) · [`hex-to-octets`](digest/hex-to-octets.md) |
+| Package information | [`help`](digest/help.md) · [`version`](digest/version.md) |
 
 ## Host
 
@@ -97,3 +120,15 @@ For example, [`get-json`](json/get-json.md) distinguishes an explicitly false fi
 | Registry and runner | [`deftest`](test/deftest.md) · [`run-test`](test/run-test.md) · [`run-all-tests`](test/run-all-tests.md) · [`*tests*`](test/var-tests.md) · [`reset-tests`](test/reset-tests.md) |
 | Assertions | [`check-true`](test/check-true.md) · [`check-false`](test/check-false.md) · [`check-equal`](test/check-equal.md) · [`check-error`](test/check-error.md) |
 | Package information | [`help`](test/help.md) · [`version`](test/version.md) |
+
+## Zip
+
+[Package guide](../user/zip.md)
+
+| Task | Symbols |
+| --- | --- |
+| Archive lifetime | [`with-open-archive`](zip/with-open-archive.md) · [`open-archive`](zip/open-archive.md) · [`close-archive`](zip/close-archive.md) |
+| Directory and metadata | [`archive-comment-length`](zip/archive-comment-length.md) · [`list-entries`](zip/list-entries.md) · [`find-entry`](zip/find-entry.md) · [`entry-name`](zip/entry-name.md) · [`entry-method`](zip/entry-method.md) · [`entry-compressed-size`](zip/entry-compressed-size.md) · [`entry-size`](zip/entry-size.md) · [`entry-crc32`](zip/entry-crc32.md) · [`entry-external-attributes`](zip/entry-external-attributes.md) |
+| Reading and verification | [`read-entry`](zip/read-entry.md) · [`map-entry-chunks`](zip/map-entry-chunks.md) · [`verify-archive`](zip/verify-archive.md) |
+| Conditions | [`zip-error`](zip/zip-error.md) · [`zip-format-error`](zip/zip-format-error.md) · [`zip-integrity-error`](zip/zip-integrity-error.md) · [`zip-limit-error`](zip/zip-limit-error.md) · [`unsupported-zip-feature`](zip/unsupported-zip-feature.md) |
+| Package information | [`help`](zip/help.md) · [`version`](zip/version.md) |

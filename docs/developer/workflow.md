@@ -41,7 +41,7 @@ When adding a host, put its implementation in its own adapter and register it in
 
 ## Run the suite from the checkout
 
-The [GitHub Actions workflow](../../.github/workflows/ci.yml) tests SBCL, Unicode ECL and CCL 1.14 on Apple Silicon macOS and x86-64 Ubuntu. Each job runs [the library suite](../../scripts/check-suite.lisp) and then [the reference checker](../../scripts/check-reference.lisp) in a fresh process. A failed test, an empty suite or an invalid example fails the job. The Actions tab shows the result for each OS and implementation. For LispWorks, use the macOS Personal Listener and the Linux Professional installation during release validation.
+[Han tests](../../.github/workflows/ci.yml) runs on pushes to `main`, pull requests and manual dispatch. It tests SBCL, Unicode ECL and CCL 1.14 on Apple Silicon macOS and x86-64 Ubuntu. Every job checks [ZIP fixtures and differential results](#check-digests-and-compressed-data), [documentation links and guide examples](#check-documentation-links-and-guide-examples), [the library suite](../../scripts/check-suite.lisp) and [the symbol reference](#verify-the-symbol-reference). Any failed check or an empty suite fails the job. Release testing adds the LispWorks Personal Listener on macOS and LispWorks Professional on Linux.
 
 Use a fresh process. The suite exercises Unix processes and files and needs a writable temporary directory and ASDF cache, plus ordinary Unix shell utilities. This command exits unsuccessfully for a failed test or an empty suite.
 
@@ -114,6 +114,18 @@ Each `RESULT` line records both diagnostics verbatim and the condition reported 
 
 The probe also records how the host UTF-8 decoder handles an invalid continuation byte and a truncated sequence at end of file. Inspect the returned characters or the condition type to distinguish decoder behavior from a JSON syntax error. On CCL 1.14 it asserts the replacement character in the first case and a JSON error for the unclosed string in the second.
 
+## Check documentation links and guide examples
+
+The [documentation checker](../../scripts/check-docs.py) checks language links in both directions, same-language navigation, local link targets, section anchors and source line ranges. It also checks that each package guide links to all its symbol pages. External websites are never contacted. Choose a command for your Lisp and use Python 3.10 or later with its standard library.
+
+```sh
+python3 scripts/check-docs.py
+python3 scripts/check-docs.py --implementation ecl
+python3 scripts/check-docs.py --implementation ccl --lisp "$CCL_BIN"
+```
+
+Keep the `lisp` examples in the README and guides identical across languages. Each example runs in a fresh process and ends with the result or condition annotation described below. Mark setup that requires an explicit path or a particular Listener with a `lisp manual` fence. The checker compares both versions of these instructions and leaves execution to the reader.
+
 ## Verify the symbol reference
 
 From the checkout root, run `sbcl --script scripts/check-reference.lisp`, `ecl -norc -shell scripts/check-reference.lisp` and `"$CCL_BIN" --no-init --batch --quiet --load scripts/check-reference.lisp`. The [checker](../../scripts/check-reference.lisp) matches exported symbols to both editions of their pages and checks the package and alphabetical indexes in each language. It compares each pair’s symbol name, signature and example blocks, including the expected results. Each matching example runs once per invocation, in a fresh process of the selected implementation with this checkout loaded.
@@ -127,3 +139,27 @@ End each block with one expectation:
 - `;; => "Ada"` compares the primary value with Common Lisp’s `equal`. String comparisons are case-sensitive. Secondary values are ignored.
 - `;; => values (NIL T)` checks every returned value, in order, including the count. Use `values ()` for zero values and `values (NIL)` for a single false value.
 - `;; signals han.json:json-error` requires the last top-level form to signal the named error type or a subtype. Name a specific condition. A normal return or an unrelated error fails. Put fallible setup in preceding top-level forms so a setup failure cannot satisfy the expectation.
+
+## Check digests and compressed data
+
+The standard suite includes binary vectors, invalid inputs and resource limits in [digest/test.lisp](../../digest/test.lisp), [deflate/test.lisp](../../deflate/test.lisp) and [zip/test.lisp](../../zip/test.lisp). It runs without downloading test data. The [ZIP examples](../../zip/fixtures/README.md) have a separate reproducibility check.
+
+For independent differential tests, run the following commands in the checkout with Python 3.10 or later. The generator uses only the standard library. It compares raw DEFLATE output and input consumption against zlib, SHA-256 against hashlib, CRC-32 against zlib and random-access reads against a mixed archive written by zipfile. Each CI job uses the default seed 1951 to generate 1,024 raw DEFLATE inputs and 128 mixed ZIP members. The log records the seed and zlib version. To try a different seed, pass `--seed`. The number of decodable mutations can vary across zlib versions. CI checks the five small ZIP fixtures without rewriting them. Large archives and performance measurements stay in separate acceptance runs.
+
+```sh
+python3 zip/fixtures/build-fixtures.py
+python3 scripts/check-data.py
+python3 scripts/check-data.py --implementation ecl --lisp "$HOME/.local/bin/ecl"
+python3 scripts/check-data.py --implementation ccl --lisp "$CCL_BIN"
+python3 scripts/check-data.py --implementation lispworks --lisp "$LW_BIN"
+```
+
+The LispWorks command uses a Professional executable. In a Personal Listener, first run `python3 scripts/check-data.py --prepare /tmp/han-data-input` with a new directory name, then evaluate the forms below with the actual absolute paths. The directory pathname must end in a slash.
+
+```lisp manual
+(in-package :cl-user)
+(defparameter *han-check-data-directory* #P"/tmp/han-data-input/")
+(load "/path/to/han-lisp/scripts/check-data.lisp")
+```
+
+For a large archive, keep a trusted copy outside the checkout. Compare every entry in directory order by name, compressed size, decoded size, CRC-32, SHA-256 and actual bytes. Repeat selected reads in a different order on the same handle. Measure directory parsing, selective reads and full verification separately. Report the implementation, hardware, input digest, elapsed time, CPU time and available memory counters. The small fixtures exercise features such as STORE that a large archive may omit.

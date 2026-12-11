@@ -14,6 +14,8 @@
 
 Accepts the same character stream or UTF-8 filename as `load-lines`. Joins the resulting lines with a single newline between adjacent items. This loses the distinction between a final line ending and an unterminated last line. Empty input yields an empty string.
 
+To check the original file bytes including line endings, call [`han.digest:sha256-file`](../digest/sha256-file.md) directly.
+
 ## Examples
 
 Read two lines as one string and check which newline is retained.

@@ -54,7 +54,7 @@
     (check-true (search "fd 2" help-string))
     (check-true (search "closed stderr returns NIL" help-string))
     (check-true (search "run-program" help-string)))
-  (check-equal "0.3.0" (han.host:version nil)))
+  (check-equal "0.4.0" (han.host:version nil)))
 
 (deftest test-host-argv ()
   (let ((argv (han.host:argv)))
