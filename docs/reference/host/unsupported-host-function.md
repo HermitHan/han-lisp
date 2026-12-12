@@ -7,35 +7,28 @@
 ## Syntax
 
 ```text
-han.host:unsupported-host-function → condition type in fallback builds
+han.host:unsupported-host-function → condition type
 ```
 
 ## Description
 
-The fallback backend defines this `error` subtype for operations such as `argv` or `run-program` that require a supported Lisp implementation. The SBCL, LispWorks, ECL and CCL adapters export the symbol without defining a condition class. Han selects the ECL adapter on macOS and Linux when ECL is built with Unicode. Han selects the CCL adapter on 64-bit Darwin and Linux. Other ECL and CCL targets use the fallback. The example checks whether a defined class is an error subtype without calling an unsupported operation.
+Every backend defines this `error` subtype, so shared code can name it in a handler. The fallback backend signals it for unsupported primitives such as `argv`. The class being present does not indicate whether a particular operation is supported.
 
 ## Examples
 
-Inspect the exported symbol and, when its condition class is defined, check that it names an error type.
+Check the condition hierarchy.
 
 ```lisp
-(let ((name 'han.host:unsupported-host-function))
-  (if (find-class name nil)
-      (nth-value 0 (subtypep name 'error))
-      (eq :external (nth-value 1 (find-symbol "UNSUPPORTED-HOST-FUNCTION" :han.host)))))
+(nth-value 0 (subtypep 'han.host:unsupported-host-function 'error))
 ;; => T
 ```
 
-Give a portable CLI an empty argument list on a host lacking the argv primitive, and propagate other errors.
+Use empty arguments when the host has no argv primitive.
 
 ```lisp
-(flet ((arguments ()
-         (handler-case (han.host:argv)
-           (error (condition)
-             (let ((class (find-class 'han.host:unsupported-host-function nil)))
-               (if (and class (typep condition class)) nil (error condition)))))))
-  (listp (arguments)))
+(listp (handler-case (han.host:argv)
+         (han.host:unsupported-host-function () nil)))
 ;; => T
 ```
 
-[`han.host:*supported-implementations*`](var-supported-implementations.md) · [`han.host:argv`](argv.md) · [unsupported.lisp](../../../host/unsupported.lisp) · [Index](../README.md)
+[`han.host:*supported-implementations*`](var-supported-implementations.md) · [`han.host:argv`](argv.md) · [parameters.lisp](../../../host/parameters.lisp) · [unsupported.lisp](../../../host/unsupported.lisp) · [Index](../README.md)

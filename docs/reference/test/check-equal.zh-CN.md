@@ -38,4 +38,4 @@
 ;; => (T 1)
 ```
 
-[`check-true`](check-true.zh-CN.md) · [`check-false`](check-false.zh-CN.md) · [源码](../../../test/core.lisp#L43) · [索引](../README.zh-CN.md)
+[`check-true`](check-true.zh-CN.md) · [`check-false`](check-false.zh-CN.md) · [源码](../../../test/core.lisp#L44) · [索引](../README.zh-CN.md)

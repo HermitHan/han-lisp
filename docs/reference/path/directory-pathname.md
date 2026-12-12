@@ -12,7 +12,7 @@
 
 ## Description
 
-Accepts a string or pathname. If it has a filename, the entire file namestring becomes the last directory component. Otherwise returns its directory form. This is a pathname transformation and does not create the directory.
+Accepts a string or pathname. If it has a filename, the name and extension become the last directory component. For a concrete physical pathname, brackets in the filename stay literal when it becomes a directory. Common Lisp namestring escapes must not become extra characters in that directory name. Otherwise returns its directory form. This is a pathname transformation and does not create the directory.
 
 ## Examples
 

@@ -12,7 +12,7 @@
 
 ## Description
 
-Return a sorted list of the object’s keys using `string<`. An empty object gives `nil`. Han objects have string keys and the writer uses this same ordering for serialization. Passing a non-object signals `json-error`.
+Return a sorted list of the object’s keys using `string<`. An empty object gives `nil`. Han objects have string keys and the writer uses this same ordering for serialization. Passing a non-object signals `json-error`. A non-string object key signals `json-error`.
 
 ## Examples
 

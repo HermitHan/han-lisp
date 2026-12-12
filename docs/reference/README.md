@@ -12,7 +12,7 @@ Choose a package below, or use the alphabetical index if you only know the symbo
 
 [`get-json`](json/get-json.md) distinguishes an explicitly false field from a missing one. [`get-arg`](args/get-arg.md) shows how to recognize a conflicting option. For a ZIP, [`read-entry`](zip/read-entry.md) returns one member’s bytes and [`verify-archive`](zip/verify-archive.md) checks every member. See the [developer workflow](../developer/workflow.md#verify-the-symbol-reference) to run the examples.
 
-[`han.args`](#args) · [`han.deflate`](#deflate) · [`han.digest`](#digest) · [`han.host`](#host) · [`han.json`](#json) · [`han.os`](#os) · [`han.path`](#path) · [`han.source`](#source) · [`han.test`](#test) · [`han.zip`](#zip)
+[`han.args`](#args) · [`han.deflate`](#deflate) · [`han.digest`](#digest) · [`han.host`](#host) · [`han.json`](#json) · [`han.os`](#os) · [`han.path`](#path) · [`han.process`](#process) · [`han.source`](#source) · [`han.test`](#test) · [`han.zip`](#zip)
 
 ## Args
 
@@ -60,13 +60,20 @@ Choose a package below, or use the alphabetical index if you only know the symbo
 
 | Operation | Symbols |
 | --- | --- |
-| Runtime | [`argv`](host/argv.md) · [`getenv`](host/getenv.md) · [`cwd`](host/cwd.md) · [`current-process-id`](host/current-process-id.md) · [`quit`](host/quit.md) · [`*supported-implementations*`](host/var-supported-implementations.md) · [`unsupported-host-function`](host/unsupported-host-function.md) |
+| Runtime | [`argv`](host/argv.md) · [`getenv`](host/getenv.md) · [`cwd`](host/cwd.md) · [`current-process-id`](host/current-process-id.md) · [`quit`](host/quit.md) · [`with-cli-error-boundary`](host/with-cli-error-boundary.md) · [`*supported-implementations*`](host/var-supported-implementations.md) · [`unsupported-host-function`](host/unsupported-host-function.md) |
 | Host conventions | [`working-directory-pathname`](host/working-directory-pathname.md) · [`current-user`](host/current-user.md) · [`home-directory`](host/home-directory.md) · [`find-executable`](host/find-executable.md) · [`shell-command-argv`](host/shell-command-argv.md) |
-| Text and path components | [`unicode-scalar-char`](host/unicode-scalar-char.md) · [`char-unicode-scalar`](host/char-unicode-scalar.md) · [`with-open-utf8-file`](host/with-open-utf8-file.md) · [`pathname-directory-list`](host/pathname-directory-list.md) |
-| Terminal and text | [`standard-input-terminal-p`](host/standard-input-terminal-p.md) · [`standard-error-terminal-p`](host/standard-error-terminal-p.md) · [`prepare-runtime-io`](host/prepare-runtime-io.md) · [`configure-runtime-io`](host/configure-runtime-io.md) · [`with-character-output-to-string`](host/with-character-output-to-string.md) · [`escape-sh-token`](host/escape-sh-token.md) |
+| Text and path components | [`unicode-scalar-char`](host/unicode-scalar-char.md) · [`char-unicode-scalar`](host/char-unicode-scalar.md) · [`with-open-utf8-file`](host/with-open-utf8-file.md) · [`native-namestring`](host/native-namestring.md) · [`pathname-directory-list`](host/pathname-directory-list.md) |
+| Terminal and text | [`standard-input-terminal-p`](host/standard-input-terminal-p.md) · [`standard-output-terminal-p`](host/standard-output-terminal-p.md) · [`standard-error-terminal-p`](host/standard-error-terminal-p.md) · [`prepare-runtime-io`](host/prepare-runtime-io.md) · [`configure-runtime-io`](host/configure-runtime-io.md) · [`with-character-output-to-string`](host/with-character-output-to-string.md) · [`escape-sh-token`](host/escape-sh-token.md) |
+| Owned children | [`start-child`](host/start-child.md) · [`read-child-events`](host/read-child-events.md) · [`child-status`](host/child-status.md) · [`terminate-child`](host/terminate-child.md) · [`close-child`](host/close-child.md) · [`reap-pending-children`](host/reap-pending-children.md) |
+| Child operation errors | [`child-process-error`](host/child-process-error.md) · [`child-error-operation`](host/child-error-operation.md) · [`child-error-errno`](host/child-error-errno.md) · [`child-error-token`](host/child-error-token.md) |
 | Control a child | [`run-program`](host/run-program.md) · [`run-program-sync`](host/run-program-sync.md) · [`process-status`](host/process-status.md) · [`process-exit-code`](host/process-exit-code.md) · [`process-wait`](host/process-wait.md) · [`process-close`](host/process-close.md) |
 | Process handles | [`host-process`](host/host-process.md) · [`make-host-process`](host/make-host-process.md) · [`host-process-backend`](host/host-process-backend.md) · [`host-process-native-handle`](host/host-process-native-handle.md) · [`host-process-pid`](host/host-process-pid.md) · [`host-process-input-stream`](host/host-process-input-stream.md) · [`host-process-output-stream`](host/host-process-output-stream.md) · [`host-process-error-stream`](host/host-process-error-stream.md) |
-| Files and locks | [`append-utf8-line`](host/append-utf8-line.md) · [`atomic-replace-file`](host/atomic-replace-file.md) · [`call-with-exclusive-file-lock`](host/call-with-exclusive-file-lock.md) · [`temporary-directory`](host/temporary-directory.md) · [`file-exists-p`](host/file-exists-p.md) · [`directory-exists-p`](host/directory-exists-p.md) · [`directory-files`](host/directory-files.md) · [`subdirectories`](host/subdirectories.md) · [`copy-file`](host/copy-file.md) · [`delete-directory-tree`](host/delete-directory-tree.md) |
+| Identity, clock and random source | [`user-id`](host/user-id.md) · [`monotonic-time`](host/monotonic-time.md) · [`secure-random-bytes`](host/secure-random-bytes.md) |
+| File attributes and reads | [`file-info`](host/file-info.md) · [`read-regular-file-octets`](host/read-regular-file-octets.md) |
+| Creation and publication | [`make-private-directory`](host/make-private-directory.md) · [`create-directory`](host/create-directory.md) · [`write-file-octets-exclusive`](host/write-file-octets-exclusive.md) · [`write-file-octets-atomically`](host/write-file-octets-atomically.md) · [`set-file-permissions`](host/set-file-permissions.md) |
+| File operation errors | [`file-operation-error`](host/file-operation-error.md) · [`file-operation-error-operation`](host/file-operation-error-operation.md) · [`file-operation-error-errno`](host/file-operation-error-errno.md) |
+| Files and locks | [`append-utf8-line`](host/append-utf8-line.md) · [`atomic-replace-file`](host/atomic-replace-file.md) · [`call-with-exclusive-file-lock`](host/call-with-exclusive-file-lock.md) · [`delete-directory-tree-checked`](host/delete-directory-tree-checked.md) · [`temporary-directory`](host/temporary-directory.md) · [`file-exists-p`](host/file-exists-p.md) · [`directory-exists-p`](host/directory-exists-p.md) · [`directory-files`](host/directory-files.md) · [`subdirectories`](host/subdirectories.md) · [`copy-file`](host/copy-file.md) · [`delete-directory-tree`](host/delete-directory-tree.md) |
+| Lock and replacement errors | [`file-lock-error`](host/file-lock-error.md) · [`file-lock-timeout`](host/file-lock-timeout.md) · [`file-lock-error-path`](host/file-lock-error-path.md) · [`file-lock-error-operation`](host/file-lock-error-operation.md) · [`file-lock-error-errno`](host/file-lock-error-errno.md) · [`atomic-replacement-error`](host/atomic-replacement-error.md) · [`atomic-replacement-error-reason`](host/atomic-replacement-error-reason.md) |
 | Package information | [`help`](host/help.md) · [`version`](host/version.md) |
 
 ## Json
@@ -75,7 +82,7 @@ Choose a package below, or use the alphabetical index if you only know the symbo
 
 | Operation | Symbols |
 | --- | --- |
-| Read and query | [`parse-json`](json/parse-json.md) · [`parse-json-file`](json/parse-json-file.md) · [`read-json-file`](json/read-json-file.md) · [`get-json`](json/get-json.md) · [`json-keys`](json/json-keys.md) · [`json-object-p`](json/json-object-p.md) · [`json-array-p`](json/json-array-p.md) · [`json-null-p`](json/json-null-p.md) · [`json-error`](json/json-error.md) |
+| Read and query | [`parse-json`](json/parse-json.md) · [`parse-json-unique-keys`](json/parse-json-unique-keys.md) · [`parse-json-file`](json/parse-json-file.md) · [`read-json-file`](json/read-json-file.md) · [`get-json`](json/get-json.md) · [`json-keys`](json/json-keys.md) · [`json-object-p`](json/json-object-p.md) · [`json-array-p`](json/json-array-p.md) · [`json-null-p`](json/json-null-p.md) · [`json-error`](json/json-error.md) |
 | Build and write | [`make-json-object`](json/make-json-object.md) · [`json-object`](json/json-object.md) · [`json-array`](json/json-array.md) · [`set-json`](json/set-json.md) · [`encode-json`](json/encode-json.md) · [`write-json`](json/write-json.md) · [`write-json-file`](json/write-json-file.md) |
 | Package information | [`help`](json/help.md) · [`version`](json/version.md) |
 
@@ -97,8 +104,21 @@ Choose a package below, or use the alphabetical index if you only know the symbo
 | Operation | Symbols |
 | --- | --- |
 | Path components | [`->pathname`](path/to-pathname.md) · [`->namestring`](path/to-namestring.md) · [`directory-pathname-p`](path/directory-pathname-p.md) · [`directory-pathname`](path/directory-pathname.md) · [`parent-directory-pathname`](path/parent-directory-pathname.md) · [`join-path`](path/join-path.md) · [`absolute-pathname-p`](path/absolute-pathname-p.md) · [`absolute-pathname`](path/absolute-pathname.md) · [`relative-path`](path/relative-path.md) |
-| On disk | [`file-exists-p`](path/file-exists-p.md) · [`directory-exists-p`](path/directory-exists-p.md) · [`directory-files`](path/directory-files.md) · [`subdirectories`](path/subdirectories.md) · [`copy-file`](path/copy-file.md) · [`delete-directory-tree`](path/delete-directory-tree.md) · [`temporary-directory`](path/temporary-directory.md) |
+| On disk | [`file-exists-p`](path/file-exists-p.md) · [`directory-exists-p`](path/directory-exists-p.md) · [`directory-files`](path/directory-files.md) · [`subdirectories`](path/subdirectories.md) · [`copy-file`](path/copy-file.md) · [`delete-directory-tree`](path/delete-directory-tree.md) · [`delete-directory-tree-checked`](path/delete-directory-tree-checked.md) · [`temporary-directory`](path/temporary-directory.md) |
 | Package information | [`help`](path/help.md) · [`version`](path/version.md) |
+
+## Process
+
+[Package guide](../user/process.md)
+
+| Operation | Symbols |
+| --- | --- |
+| Run a program | [`run-program-supervised`](process/run-program-supervised.md) · [`start-background-program`](process/start-background-program.md) |
+| Termination | [`result`](process/result.md) · [`result-state`](process/result-state.md) · [`result-code`](process/result-code.md) · [`result-signal`](process/result-signal.md) · [`result-reason`](process/result-reason.md) · [`result-limit`](process/result-limit.md) |
+| Captured output | [`result-stdout`](process/result-stdout.md) · [`result-stdout-status`](process/result-stdout-status.md) · [`result-stderr`](process/result-stderr.md) · [`result-stderr-status`](process/result-stderr-status.md) |
+| Cleanup | [`result-reaped-p`](process/result-reaped-p.md) · [`result-cleanup-error`](process/result-cleanup-error.md) · [`result-close-error`](process/result-close-error.md) |
+| Supervision errors | [`supervision-error`](process/supervision-error.md) · [`supervision-error-result`](process/supervision-error-result.md) · [`supervision-error-cause`](process/supervision-error-cause.md) |
+| Package information | [`help`](process/help.md) · [`version`](process/version.md) |
 
 ## Source
 
@@ -130,5 +150,5 @@ Choose a package below, or use the alphabetical index if you only know the symbo
 | Archive lifetime | [`with-open-archive`](zip/with-open-archive.md) · [`open-archive`](zip/open-archive.md) · [`close-archive`](zip/close-archive.md) |
 | Directory and metadata | [`archive-comment-length`](zip/archive-comment-length.md) · [`list-entries`](zip/list-entries.md) · [`find-entry`](zip/find-entry.md) · [`entry-name`](zip/entry-name.md) · [`entry-method`](zip/entry-method.md) · [`entry-compressed-size`](zip/entry-compressed-size.md) · [`entry-size`](zip/entry-size.md) · [`entry-crc32`](zip/entry-crc32.md) · [`entry-external-attributes`](zip/entry-external-attributes.md) |
 | Reading and verification | [`read-entry`](zip/read-entry.md) · [`map-entry-chunks`](zip/map-entry-chunks.md) · [`verify-archive`](zip/verify-archive.md) |
-| Conditions | [`zip-error`](zip/zip-error.md) · [`zip-format-error`](zip/zip-format-error.md) · [`zip-integrity-error`](zip/zip-integrity-error.md) · [`zip-limit-error`](zip/zip-limit-error.md) · [`unsupported-zip-feature`](zip/unsupported-zip-feature.md) |
+| Conditions | [`zip-error`](zip/zip-error.md) · [`zip-entry-not-found`](zip/zip-entry-not-found.md) · [`zip-state-error`](zip/zip-state-error.md) · [`zip-state-error-reason`](zip/zip-state-error-reason.md) · [`zip-format-error`](zip/zip-format-error.md) · [`zip-integrity-error`](zip/zip-integrity-error.md) · [`zip-limit-error`](zip/zip-limit-error.md) · [`zip-limit-kind`](zip/zip-limit-kind.md) · [`zip-limit-value`](zip/zip-limit-value.md) · [`zip-limit-maximum`](zip/zip-limit-maximum.md) · [`unsupported-zip-feature`](zip/unsupported-zip-feature.md) |
 | Package information | [`help`](zip/help.md) · [`version`](zip/version.md) |

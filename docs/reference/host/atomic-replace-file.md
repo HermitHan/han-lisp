@@ -18,6 +18,8 @@ On success, returns the single value `t`. The source directory entry disappears,
 
 A non-string argument signals `type-error`. An invalid filename or filesystem failure signals `file-error`. The operation rejects directories, symbolic links in the final component, and other non-regular files such as FIFOs. It also rejects a source and target referring to the same file, including two hard links. A directory target or a cross-filesystem rename leaves both paths intact. Callers control which existing files may be replaced and must keep other writers from swapping the entries or their parent directories during the operation.
 
+When starting from a pathname, first call [`native-namestring`](native-namestring.md). For a failed replacement, catch [`atomic-replacement-error`](atomic-replacement-error.md), a subtype of `file-error`, and inspect its [reason](atomic-replacement-error-reason.md).
+
 ## Examples
 
 Publish a staged file under a new name with no extension.

@@ -12,7 +12,7 @@ han.zip:zip-error  <:  simple-error
 
 ## Description
 
-Catch this condition for ZIP reader errors, including missing entries and attempts to read a closed archive. More specific subtypes distinguish malformed structures, unsupported features, integrity failures and resource limits. File access errors can still propagate separately.
+Catch this condition for ZIP reader errors, including missing entries and attempts to read a closed archive. More specific subtypes distinguish malformed structures, unsupported features, integrity failures and resource limits. File access errors can still propagate separately. Catch [`zip-entry-not-found`](zip-entry-not-found.md) or [`zip-state-error`](zip-state-error.md) first to distinguish a missing member from a handle error.
 
 ## Examples
 

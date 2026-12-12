@@ -12,7 +12,7 @@
 
 ## Description
 
-Return a fresh list of entry objects in central directory order. An empty archive gives `nil`. Listing reads no member contents. You can still inspect the returned entries after closing the archive. Use the entry accessors to inspect names, compression methods, lengths and CRCs.
+Return a fresh list of entry objects in central directory order. An empty archive gives `nil`. Listing reads no member contents. You can still inspect the returned entries after closing the archive. Use the entry accessors to inspect names, compression methods, lengths and CRCs. Calling this on a closed archive signals [`zip-state-error`](zip-state-error.md).
 
 ## Examples
 

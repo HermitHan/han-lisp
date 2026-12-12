@@ -43,4 +43,4 @@
 ;; signals simple-error
 ```
 
-[`deftest`](deftest.zh-CN.md) · [`run-all-tests`](run-all-tests.zh-CN.md) · [源码](../../../test/core.lisp#L58) · [索引](../README.zh-CN.md)
+[`deftest`](deftest.zh-CN.md) · [`run-all-tests`](run-all-tests.zh-CN.md) · [源码](../../../test/core.lisp#L59) · [索引](../README.zh-CN.md)

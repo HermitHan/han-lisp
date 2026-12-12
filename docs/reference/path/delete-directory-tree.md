@@ -14,6 +14,10 @@
 
 Recursively removes an existing directory and its contents using Unix `rm`. The default validation rejects the filesystem root. An absent directory returns `nil` with `:ignore` and signals an error with `:error`. The example removes a new directory reserved by `mktemp -d`. The host passes the probed pathname to `rm`. If a directory symlink resolves to its target, that target and its contents can be removed.
 
+To reject a symbolic link in the final component, see [`delete-directory-tree-checked`](delete-directory-tree-checked.md). Both operations require caller control of the parent directory.
+
+A concrete physical pathname preserves literal brackets in the directory name even without a trailing slash. String inputs still use CL pathname syntax.
+
 ## Examples
 
 Delete a temporary directory and check whether it can still be found.

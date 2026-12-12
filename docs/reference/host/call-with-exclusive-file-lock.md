@@ -14,6 +14,8 @@
 
 On macOS and Linux with SBCL, LispWorks, ECL or CCL, opens or creates a stable lock file and takes an exclusive `flock` before invoking the zero-argument function. All cooperating processes must keep using the same lock file, including between calls. Returns all callback values and releases the lock on exit. A nonnegative timeout is in seconds. Zero allows one attempt. Failure to obtain the lock by the deadline signals an error. Each example uses its own temporary lock file.
 
+Use a literal filename string or a concrete physical pathname, following [`native-namestring`](native-namestring.md). A deadline signals [`file-lock-timeout`](file-lock-timeout.md), a subtype of [`file-lock-error`](file-lock-error.md) and `simple-error`. Callback errors propagate unchanged.
+
 ## Examples
 
 Acquire a lock and collect both values returned by its callback.
@@ -35,10 +37,7 @@ A second independent open cannot acquire the same exclusive lock immediately.
           (handler-case
               (han.host:call-with-exclusive-file-lock
                lock (lambda () :unexpected) :timeout 0)
-            (simple-error (condition)
-              (if (search "Timed out waiting for lock" (princ-to-string condition))
-                  :busy
-                  (error condition)))))))
+            (han.host:file-lock-timeout () :busy)))))
 ;; => :BUSY
 ```
 

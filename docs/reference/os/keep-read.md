@@ -12,7 +12,7 @@
 
 ## Description
 
-Calls `read` repeatedly, returning Lisp objects in input order. EOF ends the read. An integer limit can bound the result count. A function limit is called before every read with the already-read list in reverse order. Reading stops when it returns false. Standard Lisp reader syntax and the caller's reader settings apply. Reader errors propagate.
+Calls `read` repeatedly, returning Lisp objects in input order. EOF ends the read. A real limit allows another read while the count is below that limit. A function limit is called before every read with the already-read list in reverse order. Reading stops when it returns false. Standard Lisp reader syntax and the caller's reader settings apply. Reader errors propagate. A zero or negative limit leaves the stream untouched. A limit of `1.5` permits up to two items.
 
 ## Examples
 

@@ -100,11 +100,11 @@
   (with-input-from-string (in (format nil "~{~A~%~}" lines))
     (multiple-value-bind (out err status)
         (uiop:run-program
-         #+sbcl (list (namestring sb-ext:*runtime-pathname*) "--noinform" "--no-sysinit"
-                      "--no-userinit" "--disable-debugger" "--script" (namestring *script*) "--example")
-         #+ecl (list (ext:argv 0) "-norc" "-shell" (namestring *script*) "--" "--example")
+         #+sbcl (list (uiop:native-namestring sb-ext:*runtime-pathname*) "--noinform" "--no-sysinit"
+                      "--no-userinit" "--disable-debugger" "--script" (uiop:native-namestring *script*) "--example")
+         #+ecl (list (ext:argv 0) "-norc" "-shell" (uiop:native-namestring *script*) "--" "--example")
          #+ccl (list (first ccl:*command-line-argument-list*) "--no-init" "--batch" "--quiet"
-                     "--load" (namestring *script*) "--" "--example")
+                     "--load" (uiop:native-namestring *script*) "--" "--example")
          #-(or ccl ecl sbcl) (error "Run the reference checker under CCL, ECL or SBCL.")
          :input in :output :lines :error-output :string :ignore-error-status t)
       (unless (and (eql status 0) (equal (car (last out)) "HAN-REFERENCE-EXAMPLE-PASSED"))

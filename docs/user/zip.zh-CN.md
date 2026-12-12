@@ -4,6 +4,8 @@
 
 打开一次本地 ZIP 文件即可查看目录并按需解码指定成员。若要检查整包完整性，可以逐一验证成员，无须将它们解压到磁盘。下面使用 [Han 源码中的小型示例文件](../../zip/fixtures/README.zh-CN.md)。先加载 `han` 再运行示例。在自己的程序里传入要读取的 ZIP 路径即可。
 
+归档路径是 CL 路径指示符，字符串中可能含有 CL 转义或通配语法。处理原生文件名时，使用能保留文件身份的物理 pathname。无法准确表示时，先准备一份名称可表示的副本再打开。成员名是归档内的字符串，不按路径语法解析。
+
 ## 查看目录并读取一个成员
 
 `with-open-archive` 打开可定位的二进制文件，无论正常返回还是异常退出都会关闭文件。Han 先将中央目录与本地文件头交叉核对，检查数据范围并按名称建立索引。列出元数据时无须解压成员。
@@ -19,7 +21,7 @@
 ;; => (("note.txt" 0 3 3) ("data/repeat.bin" 8 7 30) ("空.txt" 0 0 0))
 ```
 
-各列依次为名称、压缩方法、压缩字节数和原始字节数。方法 0 原样保存数据，方法 8 使用 [raw DEFLATE](deflate.zh-CN.md)。按成员的完整名称读取。可选成员不存在时，`find-entry` 返回 `nil`。直接对缺失名称调用 `read-entry` 则会触发 `zip-error`。
+各列依次为名称、压缩方法、压缩字节数和原始字节数。方法 0 原样保存数据，方法 8 使用 [raw DEFLATE](deflate.zh-CN.md)。按成员的完整名称读取。可选成员不存在时，`find-entry` 返回 `nil`。直接对缺失名称调用 `read-entry` 会触发 [`zip-entry-not-found`](../reference/zip/zip-entry-not-found.zh-CN.md)。
 
 ```lisp
 (let ((path (asdf:system-relative-pathname "han" "zip/fixtures/example.zip")))
@@ -77,6 +79,20 @@
 | `:max-entry-size` | 134,217,728 | 单个成员解码后的字节数 |
 | `:max-total-size` | 2,147,483,648 | 所有成员解码后的字节数之和 |
 
+条件读取器会指出超限选项、检查值和设置的上限。示例中有一个成员的解码大小为 30 字节，设置 29 字节上限后，归档在打开时就会被拒绝。
+
+```lisp
+(let ((path (asdf:system-relative-pathname "han" "zip/fixtures/example.zip")))
+  (handler-case
+      (han.zip:with-open-archive (archive path :max-entry-size 29)
+        (han.zip:list-entries archive))
+    (han.zip:zip-limit-error (e)
+      (list (han.zip:zip-limit-kind e)
+            (han.zip:zip-limit-value e)
+            (han.zip:zip-limit-maximum e)))))
+;; => (:MAX-ENTRY-SIZE 30 29)
+```
+
 ## 可读格式与错误处理
 
 使用仅含普通文件的经典单盘 ZIP，压缩方法限 STORE 和 DEFLATE。读取器拒绝 ZIP64、分卷、加密、数据描述符（标志位 3）、解压所需版本高于 2.0 的记录和不支持的扩展字段。目录、链接和特殊文件成员也会被拒绝。此包不提供写入、修改或解压到文件系统的操作。
@@ -124,6 +140,9 @@
 | [`verify-archive`](../reference/zip/verify-archive.zh-CN.md) | 校验所有成员并返回成员数和总字节数。 |
 | [`zip-format-error`](../reference/zip/zip-format-error.zh-CN.md) · [`zip-integrity-error`](../reference/zip/zip-integrity-error.zh-CN.md) | 区分结构错误与成员内容校验失败。 |
 | [`unsupported-zip-feature`](../reference/zip/unsupported-zip-feature.zh-CN.md) · [`zip-limit-error`](../reference/zip/zip-limit-error.zh-CN.md) | 区分不支持的格式特性与超出资源限制。 |
+| [`zip-entry-not-found`](../reference/zip/zip-entry-not-found.zh-CN.md) | 处理打开的归档中缺失的必需成员。 |
+| [`zip-state-error`](../reference/zip/zip-state-error.zh-CN.md) · [`zip-state-error-reason`](../reference/zip/zip-state-error-reason.zh-CN.md) | 区分已关闭的归档（`:closed`）和正在读取的归档（`:busy`）。 |
+| [`zip-limit-kind`](../reference/zip/zip-limit-kind.zh-CN.md) · [`zip-limit-value`](../reference/zip/zip-limit-value.zh-CN.md) · [`zip-limit-maximum`](../reference/zip/zip-limit-maximum.zh-CN.md) | 读取触发限制的选项、检查时的成员数或字节数，以及相应上限。 |
 | [`zip-error`](../reference/zip/zip-error.zh-CN.md) | 处理 ZIP 读取错误，包括成员缺失和关闭后再次读取。 |
 | [`help`](../reference/zip/help.zh-CN.md) · [`version`](../reference/zip/version.zh-CN.md) | 返回内置帮助或版本字符串。流参数传 `nil` 时不打印。 |
 

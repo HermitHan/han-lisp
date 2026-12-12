@@ -1,10 +1,10 @@
 # Using Han
 
-[简体中文](README.zh-CN.md) · [Project overview](../../README.md) · [Symbol reference](../reference/README.md)
+[简体中文](README.zh-CN.md) · [Project overview](../../README.md) · [Symbol reference](../reference/README.md) · [Upgrading from Han 0.4](../upgrade-0.5.md)
 
 ## Load the library in your program
 
-The following commands load all ten packages. Run the shell commands from the Han checkout, in the directory containing `han.asd`.
+The following commands load all eleven packages. Run the shell commands from the Han checkout, in the directory containing `han.asd`.
 
 | Lisp | How to load Han |
 | --- | --- |
@@ -42,6 +42,8 @@ The second value says the field exists. Change the JSON to `"{}"` to get `(NIL N
 
 ## Choose a byte interface
 
+- To read a regular file under a size limit, use [`read-regular-file-octets`](../reference/host/read-regular-file-octets.md). It rejects a final symlink. To verify the data you just read, pass the returned byte vector to [`sha256-octets`](../reference/digest/sha256-octets.md) without reopening the path.
+- For binary data from an external program, use [`run-program-supervised`](../reference/process/run-program-supervised.md) to drain stdout and stderr together. Check completeness on both channels.
 - To hash the original bytes of a file, call [`sha256-file`](../reference/digest/sha256-file.md). Text I/O can change line endings. Use [`sha256-string`](../reference/digest/sha256-string.md) when you want the UTF-8 encoding of a Lisp string.
 - For a file inside a ZIP, use [`han.zip`](zip.md). It looks up entries, selects the decoder and checks the length and CRC. For large entries, [feed chunks to a digest context](zip.md#compute-sha-256-while-han-checks-the-crc) and wait for validation to finish before accepting the result.
 - If you already know the exact byte range of a raw DEFLATE stream, use [`han.deflate`](deflate.md). It does not parse ZIP, gzip or zlib headers.
@@ -52,6 +54,7 @@ The second value says the field exists. Change the JSON to `"{}"` to get `(NIL N
 | --- | --- |
 | Accept flags, positional arguments or named blocks, and report input errors | [han.args](args.md) |
 | Read lines, look up an environment variable or capture a command's output | [han.os](os.md) |
+| Limit a child’s runtime and output, cancel a run or start a background program | [han.process](process.md) |
 | Construct a pathname, list a directory or copy a file | [han.path](path.md) |
 | Manage a child process, inspect a terminal, lock a file or atomically replace it | [han.host](host.md) |
 | Read a configuration or emit JSON while preserving false and null | [han.json](json.md) |

@@ -14,6 +14,8 @@
 
 Reads the remaining contents of a character stream, or opens a string filename or pathname using UTF-8. Returns lines in order without terminators. A supplied stream is left open. A missing file or an unsupported input designator signals an error.
 
+File arguments follow Common Lisp `open` rules. A string is a CL namestring and may contain escape or wildcard syntax. Use a concrete pathname that identifies the intended file.
+
 ## Examples
 
 Read a blank line between two lines of Chinese text and keep its place in the result.

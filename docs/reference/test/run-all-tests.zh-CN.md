@@ -45,4 +45,4 @@
 ;; => values (0 0)
 ```
 
-[`run-test`](run-test.zh-CN.md) · [`*tests*`](var-tests.zh-CN.md) · [源码](../../../test/core.lisp#L69) · [索引](../README.zh-CN.md)
+[`run-test`](run-test.zh-CN.md) · [`*tests*`](var-tests.zh-CN.md) · [源码](../../../test/core.lisp#L70) · [索引](../README.zh-CN.md)

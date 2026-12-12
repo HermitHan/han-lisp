@@ -12,7 +12,9 @@
 
 ## Description
 
-Create missing parent directories and write the value to a UTF-8 file, superseding an existing destination. Return `path` as supplied. Formatting follows `write-json`. Serialization and file errors propagate, so a failed write can leave a partial destination. The example uses a UIOP temporary pathname.
+Create missing parent directories and write the value to a UTF-8 file, superseding an existing destination. Return `path` as supplied. Formatting follows `write-json`. Serialization and file errors propagate, so a failed write can leave a partial destination. The example uses a UIOP temporary pathname. A non-string object key signals `json-error`.
+
+File arguments follow Common Lisp `open` rules. A string is a CL namestring and may contain escape or wildcard syntax. Use a concrete pathname that identifies the intended file. If all you have is a literal OS filename, see [the byte-oriented approach](../../user/host.md#filename-conventions) before opening the file.
 
 ## Examples
 
@@ -37,4 +39,4 @@ A second write replaces the previous document at the same temporary path.
 ;; => "null"
 ```
 
-[`write-json`](write-json.md) · [`read-json-file`](read-json-file.md) · [Source](../../../json/core.lisp#L502) · [Index](../README.md)
+[`write-json`](write-json.md) · [`read-json-file`](read-json-file.md) · [Source](../../../json/core.lisp#L515) · [Index](../README.md)

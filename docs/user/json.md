@@ -22,13 +22,24 @@ Suppose a configuration lists jobs. The first job disables retries, sets the tim
 
 | JSON input | Lisp representation |
 | --- | --- |
-| Object, including `{}` | An `equal` hash table. A repeated key retains its last value. |
+| Object, including `{}` | An `equal` hash table. By default a repeated key retains its last value. |
 | Array, including `[]` | A vector, empty for `[]`. Use `aref` or `elt` with a zero-based index. |
 | String | A Lisp string. Escapes are decoded, including paired Unicode surrogate escapes. |
 | Number | A Lisp integer for whole-number literals. A decimal point or exponent selects a double float. |
 | `true`, `false`, `null` | `t`, `nil`, `:null`, respectively. |
 
-If a format requires unique keys, check for [duplicate decoded keys](../reference/json/parse-json.md) during parsing. The resulting hash table cannot tell you how often a key appeared. To verify a document’s digest, check the original bytes with [`sha256-file`](../reference/digest/sha256-file.md) or [`sha256-octets`](../reference/digest/sha256-octets.md) first. Re-encoding may change whitespace, escape sequences or key order.
+For formats that require unique keys, use [`parse-json-unique-keys`](../reference/json/parse-json-unique-keys.md) on the original text. The resulting hash table cannot tell you how often a key appeared. To verify a document’s digest, check the original bytes with [`sha256-file`](../reference/digest/sha256-file.md) or [`sha256-octets`](../reference/digest/sha256-octets.md) first. Re-encoding may change whitespace, escape sequences or key order.
+
+For example, an escaped character can repeat a field even when the first value is `false`.
+
+```lisp
+(handler-case
+    (han.json:parse-json-unique-keys "{\"ok\":false,\"\\u006fk\":true}")
+  (han.json:json-error () :rejected))
+;; => :REJECTED
+```
+
+Use string keys and an `equal` hash table for your own objects. `json-object-p` checks the container only. A non-string key signals `json-error` when you list the keys or encode the object.
 
 ## Build and serialize a document
 
@@ -45,6 +56,8 @@ Give each object field as a cons whose `car` is a string and whose `cdr` is the 
 
 Object keys are written in the host Lisp’s `string<` order; this is not a promise of a canonical byte sequence across implementations. The default `:indent 2` writes two spaces per nesting level and a final newline. Use `:indent nil` for a compact string with no final newline. The writer accepts integers and floats as numbers. Construct arrays from nonempty lists with `(coerce items 'vector)`. The encoder also accepts `:false` as input for JSON `false`.
 
+File functions use CL pathname syntax. In particular, `write-json-file` supersedes the file selected by the CL parser. If your OS filename contains literal backslashes or pattern characters, see [filename conventions](host.md#filename-conventions) before reading or writing.
+
 ## Character and number boundaries
 
 A Unicode escape such as `\u6C49` becomes one Lisp character. Two escapes such as `\uD83D\uDE00` also become one character (U+1F600). An isolated surrogate or a scalar the host cannot map signals [`json-error`](../reference/json/json-error.md). When writing a string, Han escapes characters outside printable ASCII, so literal text and its equivalent Unicode escapes produce the same output. File functions select UTF-8; a stream passed to `write-json` keeps the encoding it was opened with.
@@ -60,6 +73,7 @@ Names below are exported by `han.json`.
 | Read or construct | Behavior |
 | --- | --- |
 | [`(parse-json string)`](../reference/json/parse-json.md) | Parse one complete JSON value. Trailing whitespace is allowed. Malformed syntax, trailing commas or an extra value signal [`json-error`](../reference/json/json-error.md). |
+| [`(parse-json-unique-keys string)`](../reference/json/parse-json-unique-keys.md) | Reject a repeated decoded key in any object. The diagnostic locates the second occurrence by its zero-based character offset. |
 | [`(parse-json-file path)`](../reference/json/parse-json-file.md), [`(read-json-file path)`](../reference/json/read-json-file.md) | Read a UTF-8 file in full and parse it. Both return the decoded value. File-system errors propagate separately. |
 | [`(make-json-object &optional pairs)`](../reference/json/make-json-object.md) | Take a list of string-keyed cons pairs, e.g. `'(("count" . 2))`, and return a fresh object. |
 | [`(json-object &rest pairs)`](../reference/json/json-object.md), [`(json-array &rest values)`](../reference/json/json-array.md) | Build a fresh object from individual pairs, or build a vector from individual values. |

@@ -2,7 +2,7 @@
 
 (defun cli-probe-main ()
   (han.host:prepare-runtime-io)
-  (han.host::%with-cli-error-boundary ("[HAN-PROBE]")
+  (han.host:with-cli-error-boundary ("[HAN-PROBE]")
     (han.host:configure-runtime-io)
     (let ((mode (han.host:getenv "HAN_CLI_CASE")))
       (cond ((equal mode "success") (write-string "result"))

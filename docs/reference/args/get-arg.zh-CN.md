@@ -14,6 +14,10 @@
 
 按规格字符串或名称、`arg-spec` 对象或位置整数查询，优先使用内置绑定。未匹配到的键返回两个 `nil`。普通绑定返回值和状态。仅由引用构成的默认值沿用目标的返回值；拼接文本会得到状态为 `:default` 的字符串。递归查询用 `history` 检测循环，发现循环时会报错。应用调用时通常省略它。
 
+整数直接作为位置键，查询不受 `*print-base*` 和 `*print-radix*` 影响。引用已声明但缺失的参数返回 `nil, :missing`，引用未知键返回 `nil, nil`。拼接表达式跳过缺失片段。例如 `q=@x.txt` 中的 `x` 缺失时，仍生成字符串 `".txt"`。
+
+内置绑定按传入哈希表的比较规则查找。名称需要忽略大小写时请用 `equalp` 表。合并声明时产生的内置键歧义由 [`bind-args`](bind-args.zh-CN.md) 检查。
+
 ## 示例
 
 沿默认引用找到用户输入，并查询一个未声明的键。
@@ -86,6 +90,20 @@
 
 (han.args:get-arg "left" *example-cyclic-result*)
 ;; signals simple-error
+```
+
+使用十六进制打印整数时，按整数位置查询第十个参数。
+
+```lisp
+(let* ((specs (han.args:parse-args-spec
+               (loop for i from 1 to 10 collect
+                     (han.args:parse-arg-spec (format nil "$~D" i)))))
+       (input (han.args:parse-args-input '("demo" "a" "b" "c" "d" "e"
+                                           "f" "g" "h" "i" "j")))
+       (result (han.args:bind-args specs input))
+       (*print-base* 16))
+  (han.args:get-arg 10 result))
+;; => values ("j" :input)
 ```
 
 [`han.args:bind-args`](bind-args.zh-CN.md) · [`han.args:arg-binding-status`](arg-binding-status.zh-CN.md) · [源码](../../../args/query.lisp) · [索引](../README.zh-CN.md)

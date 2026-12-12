@@ -2,6 +2,10 @@
 
 [简体中文](workflow.zh-CN.md) · [Architecture and package boundaries](README.md)
 
+Run `scripts/check-suite.lisp` to execute the tests and inspect the totals. These systems do not define an ASDF `test-op`. A true return from `asdf:test-system` alone does not verify the suite.
+
+Both SBCL jobs also check loading and the reference worker in a second checkout with spaces and brackets in its name.
+
 ## Reproduce the behavior at the REPL
 
 Start in the repository root and evaluate `(load "load-han.dev.lisp")` in a fresh Lisp process. This loads the development system and registers the module tests. A fresh process is useful when another checkout of `han` is installed. Use `(asdf:system-source-file "han.dev")` to see which definition ASDF selected.
@@ -34,14 +38,16 @@ For every source change, including internal refactoring and bug fixes, check bot
 
 1. Write down the observable contract using actual inputs. For the conflict above, two values and a diagnostic code matter. A message intended for a person can change independently of that code.
 2. Edit the file responsible for the behavior. A new public operation needs a declaration in its module's `package.lisp`, a description in both editions of the [user guide](../user/README.md), and a test for the new contract. Write a [symbol reference entry](../reference/README.md) in each language and link it from that edition’s package and alphabetical indexes. Use the same signature and at least two identical runnable examples covering different behaviors in both editions. Update the package’s REPL `help` text if usage changes.
-3. When adding a source file, check the serial component lists in [han.asd](../../han.asd) and [han.dev.asd](../../han.dev.asd). The former must load in a clean runtime image. The latter also loads the test files.
+3. Add runtime files to [han.asd](../../han.asd) in dependency order. Add test files to [han.dev.asd](../../han.dev.asd). Each source belongs in just one system.
 4. For host operations, check the SBCL, LispWorks, ECL and CCL implementations and the fallback at the same time. For a change to process capture, exercise stdout and stderr, a nonzero exit and resource cleanup. For a cursor change, exercise a newline and a rewind. Choose cases that can distinguish an incorrect implementation of the changed behavior.
 
-When adding a host, put its implementation in its own adapter and register it in both ASDF systems. Exercise the existing adapters against the new checkout. If an existing adapter fails, reproduce the behavior on the previous version, specify what the caller should observe, and keep the regression test with that adapter. For a process launch, check which executable ran as well as its working directory, arguments, environment and exit status.
+When adding a host, put its implementation in its own adapter and register it in `han.asd`. Exercise the existing adapters against the new checkout. If an existing adapter fails, reproduce the behavior on the previous version, specify what the caller should observe, and keep the regression test with that adapter. For a process launch, check which executable ran as well as its working directory, arguments, environment and exit status.
 
 ## Run the suite from the checkout
 
 [Han tests](../../.github/workflows/ci.yml) runs on pushes to `main`, pull requests and manual dispatch. It tests SBCL, Unicode ECL and CCL 1.14 on Apple Silicon macOS and x86-64 Ubuntu. Every job checks [ZIP fixtures and differential results](#check-digests-and-compressed-data), [documentation links and guide examples](#check-documentation-links-and-guide-examples), [the library suite](../../scripts/check-suite.lisp) and [the symbol reference](#verify-the-symbol-reference). Any failed check or an empty suite fails the job. Release testing adds the LispWorks Personal Listener on macOS and LispWorks Professional on Linux.
+
+Run `python3 scripts/check-architecture.py` to scan the runtime for conditionals and package references. Run [check-loading.lisp](../../scripts/check-loading.lisp) with the same script options as the suite. It checks the actual checkout, separate component lists, repeated loads and re-registration after reset. Set `HAN_TEST_OTHER_CHECKOUT` to a second copy of the same version to exercise switching between trees.
 
 Use a fresh process. The suite exercises Unix processes and files and needs a writable temporary directory and ASDF cache, plus ordinary Unix shell utilities. This command exits unsuccessfully for a failed test or an empty suite.
 
@@ -77,7 +83,24 @@ Run `python3 scripts/check-cli-boundaries.py ccl --lisp "$CCL_BIN"` to build a H
 
 When investigating long Unicode arguments, pass them from a parent process, then compare the original UTF-8 bytes, the decoded Lisp argument and the serialized output. A string constructed inside the child bypasses OS argument decoding. [Argument contract](../reference/host/argv.md)
 
+## Test process supervision
+
+From the checkout root, run `python3 scripts/check-supervision.py sbcl` to build and exercise an executable through the [external driver](../../scripts/check-supervision.py). For another backend use `ecl`, `ccl` or `lispworks` and specify the executable with `--lisp`. Release checks cover delivered applications on SBCL, ECL and CCL on both platforms plus Linux LispWorks Professional. Record the macOS LispWorks Personal Listener separately. All six public CI jobs exercise real children in the library suite. The two SBCL jobs also run the driver.
+
+The [demo](../../scripts/supervision-demo.lisp) uses Common Lisp and Han’s public API. Python builds the test executable and observes it from outside. A successful driver exits with status 0 after printing `PASS supervised delivery`. To inspect the executable, pass `--keep` with an unused destination filename. Check the reported dynamic libraries on the target platform.
+
+- Compare a failed launch with a program that exits 127. Distinguish a signal from an ordinary exit with the same numeric value. Test inherited, merged, replaced and empty environments. Check the parent’s directory and environment afterwards.
+- Fill both pipes beyond capacity. Compare bytes, digests and completeness per channel. Cover the exact budget and one more byte, cancellation during silence and continuous output, and both orders of child exit and pipe EOF. [Process supervision](../user/process.md)
+- Give the background program an independent completion marker. Check that the parent can respond, that its protocol pipes reach EOF when it exits and that a long-lived parent reaps children. Pass an additional inheritable descriptor and verify it stays out of the child.
+- Run the [file tests](../../tests/files.lisp) in a private directory. Check links, FIFOs, detectable changes during reading, creation conflicts and permissions. Verify short writes, sync and close failures with checks on the original target and adjacent files. Keep real OS tests and simulated failures distinct.
+
+Record separate statuses for the test runner, delivered executable and its children. Preserve initial failures with output and execution identity. Use an outer deadline and independent cleanup for test processes. Compare throughput, cancellation latency, idle CPU and resource use on the same host and implementation with the same inputs. Keep machine-specific timing thresholds out of CI.
+
 ## Check TAFFISH as a consumer
+
+Keep the original Core and vendor as a control. First change only the complete vendor tree, including file modes. Run the full external suite, then try caller migrations in a third copy. Record every difference by case. A patched caller cannot establish compatibility with the original one.
+
+Callers can adapt to Han’s public contracts. Record application migrations separately from library regressions. Passing the old application suite cannot exercise a new API that the application has yet to call. Check the new interfaces with the [standalone program](#test-process-supervision) and verify integration in the application.
 
 Start with an isolated copy of a recorded TAFFISH revision, including any prerequisite patches. Replace its `vendor/han` with the candidate Han sources, both ASDF systems, loaders and tests. Verify that `(asdf:system-source-file "han")` points inside that copy. Run the TAFFISH development suite. Where the runtime can deliver executables, build `taf`, `taffish` and `taffish-mcp`, run their external tests, and compare representative CLI and MCP outputs, diagnostics and exit codes with the pinned vendor on the same machine. Record source revisions or digests, runtimes, failures, skips and reruns. macOS LispWorks Personal covers the source suite in its Listener. Linux LispWorks Professional also covers delivered binaries.
 

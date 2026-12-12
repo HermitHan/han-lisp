@@ -6,7 +6,7 @@
   (let ((arguments (uiop:command-line-arguments)))
     (unless (= (length arguments) 1)
       (error "Usage: sbcl --script scripts/check-coverage.lisp REPORT-DIRECTORY"))
-    (uiop:ensure-directory-pathname (first arguments))))
+    (uiop:ensure-directory-pathname (uiop:parse-native-namestring (first arguments)))))
 
 (defparameter *checkout*
   (uiop:pathname-parent-directory-pathname
@@ -22,7 +22,8 @@
 (defparameter *runtime-files* (runtime-source-files (asdf:find-system "han")))
 
 (declaim (optimize sb-cover:store-coverage-data))
-(asdf:load-system "han.dev" :force t)
+;; The tests and the sources under measurement are separate systems.
+(asdf:load-system "han.dev" :force '("han" "han.dev"))
 (sb-cover:reset-coverage)
 (multiple-value-bind (passed failed) (han.test:run-all-tests)
   (sb-cover:report *report-directory*

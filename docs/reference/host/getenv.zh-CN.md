@@ -32,7 +32,7 @@
    (list "/usr/bin/env" "-u" "HAN_DOCS_ABSENT" "HAN_DOCS_EMPTY=" #+(or ecl ccl) (first (han.host:argv t)) #-(or ecl ccl) (han.host:find-executable "sbcl")
          #+ecl "--norc" #+ccl "--no-init" #-(or ecl ccl) "--no-userinit"
          #+ecl "--nodebug" #+ccl "--batch" #-(or ecl ccl) "--non-interactive"
-         "--load" (namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
+         "--load" (han.host:native-namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
          "--eval" "(assert (equal (list (han.host:getenv \"HAN_DOCS_EMPTY\") (han.host:getenv \"HAN_DOCS_ABSENT\")) '(\"\" nil)))" "--eval" "(han.host:quit)")))
 ;; => 0
 ```

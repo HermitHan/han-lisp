@@ -14,6 +14,8 @@
 
 Open `path` for binary input, hash the entire file in chunks and close it on exit. Every byte counts, including any BOM and line endings. File access errors propagate. The default `:format :hex` returns 64 lowercase hexadecimal digits. Use `:format :octets` for a fresh vector of 32 bytes. Other formats signal `type-error`.
 
+File arguments follow Common Lisp `open` rules. A string is a CL namestring and may contain escape or wildcard syntax. Use a concrete pathname that identifies the intended file. For a literal Unix filename, use [read-regular-file-octets](../host/read-regular-file-octets.md) with a size limit and hash the result with [sha256-octets](sha256-octets.md).
+
 ## Examples
 
 Hash a file containing a zero byte and an FF byte.

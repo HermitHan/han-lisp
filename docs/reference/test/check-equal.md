@@ -38,4 +38,4 @@ The actual expression runs once, even when it changes state.
 ;; => (T 1)
 ```
 
-[`check-true`](check-true.md) · [`check-false`](check-false.md) · [Source](../../../test/core.lisp#L43) · [Index](../README.md)
+[`check-true`](check-true.md) · [`check-false`](check-false.md) · [Source](../../../test/core.lisp#L44) · [Index](../README.md)

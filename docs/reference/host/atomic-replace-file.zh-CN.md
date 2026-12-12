@@ -18,6 +18,8 @@
 
 非字符串参数触发 `type-error`。文件名无效或文件操作失败时触发 `file-error`。源或已有目标是目录、末级符号链接、FIFO 等特殊文件时会被拒绝。源与目标指向同一文件时也会被拒绝，包括指向同一 inode 的两个硬链接。目标是目录或重命名跨越文件系统时，两边的原状保留。哪些已有文件允许覆盖由调用方决定。调用方还须在操作期间保护两个目录项及其父目录，防止其他写入者并发调换。
 
+持有 pathname 时先用 [`native-namestring`](native-namestring.zh-CN.md) 取得操作系统文件名。替换失败时可捕获 `file-error` 的子类 [`atomic-replacement-error`](atomic-replacement-error.zh-CN.md) 并检查[失败原因](atomic-replacement-error-reason.zh-CN.md)。
+
 ## 示例
 
 把暂存文件发布为新的无扩展名文件。

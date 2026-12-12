@@ -14,7 +14,7 @@
 
 Parse one complete JSON value, allowing surrounding whitespace. Objects become `equal` hash tables with string keys, arrays become vectors and numbers become integers or, for decimal or exponent notation, double floats. The literals `true`, `false` and `null` map to `t`, `nil` and `:null`. Malformed input, trailing content and a non-string argument signal `json-error`. Escaped surrogate pairs decode to single characters; an isolated surrogate or a character the host cannot map signals `json-error`. Fractional values may round. A syntactically valid number outside the floating-point range can signal an arithmetic condition.
 
-Keys are compared after decoding escapes. For example, `{"k":1,"\u006b":2}` leaves one key `"k"` with value `2`. If a format requires unique keys, check for duplicates during parsing. The resulting hash table no longer records repeated keys.
+Keys are compared after decoding escapes. For example, `{"k":1,"\u006b":2}` leaves one key `"k"` with value `2`. To reject repeated keys, use [`parse-json-unique-keys`](parse-json-unique-keys.md). The resulting hash table no longer records repeated keys.
 
 ## Examples
 
@@ -46,4 +46,4 @@ Reject two top-level values in one document.
 ;; signals han.json:json-error
 ```
 
-[`parse-json-file`](parse-json-file.md) · [`encode-json`](encode-json.md) · [`json-error`](json-error.md) · [Source](../../../json/core.lisp#L357) · [Index](../README.md)
+[`parse-json-file`](parse-json-file.md) · [`encode-json`](encode-json.md) · [`json-error`](json-error.md) · [Source](../../../json/core.lisp#L373) · [Index](../README.md)

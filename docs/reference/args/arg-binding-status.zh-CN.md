@@ -15,6 +15,8 @@
 
 返回绑定器给出的状态，即 `:input`、`:default`、`:missing` 或 `:conflict`。此处反映的是求取默认表达式中引用之前的状态。
 
+例如，`!output=@source` 的原始绑定状态可以是 `:default`。若已声明的 `source` 缺失，`get-arg` 会返回 `:missing` 状态，绑定器为 `output` 报告 `:missing-required`。
+
 ## 示例
 
 辨认来自本次输入的参数值。

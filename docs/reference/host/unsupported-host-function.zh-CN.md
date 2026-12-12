@@ -7,35 +7,28 @@
 ## 语法
 
 ```text
-han.host:unsupported-host-function → condition type in fallback builds
+han.host:unsupported-host-function → condition type
 ```
 
 ## 说明
 
-回退后端定义此 `error` 子类型，用于 `argv`、`run-program` 等依赖 Lisp 实现的操作。SBCL、LispWorks、ECL 和 CCL 的适配器都导出此符号，符号没有对应的条件类。ECL 适配器用于 macOS 和 Linux 上开启 Unicode 的 ECL，CCL 适配器用于 64 位 Darwin 和 Linux。其他 ECL 和 CCL 目标使用回退后端。示例在存在该类时检查它是否属于 error，不触发未支持操作。
+所有后端均定义这个 `error` 子类，公共代码可直接在处理器中使用它。回退后端会在调用 `argv` 等未支持的原语时发出该条件。不能根据类是否存在来判断某个操作是否受支持。
 
 ## 示例
 
-检查导出的符号，如果已定义对应的条件类，再确认它属于错误类型。
+检查条件的继承关系。
 
 ```lisp
-(let ((name 'han.host:unsupported-host-function))
-  (if (find-class name nil)
-      (nth-value 0 (subtypep name 'error))
-      (eq :external (nth-value 1 (find-symbol "UNSUPPORTED-HOST-FUNCTION" :han.host)))))
+(nth-value 0 (subtypep 'han.host:unsupported-host-function 'error))
 ;; => T
 ```
 
-让跨实现 CLI 在宿主缺少 argv 原语时使用空实参，其他错误仍传给调用方。
+当宿主没有 argv 原语时使用空参数列表。
 
 ```lisp
-(flet ((arguments ()
-         (handler-case (han.host:argv)
-           (error (condition)
-             (let ((class (find-class 'han.host:unsupported-host-function nil)))
-               (if (and class (typep condition class)) nil (error condition)))))))
-  (listp (arguments)))
+(listp (handler-case (han.host:argv)
+         (han.host:unsupported-host-function () nil)))
 ;; => T
 ```
 
-[`han.host:*supported-implementations*`](var-supported-implementations.zh-CN.md) · [`han.host:argv`](argv.zh-CN.md) · [unsupported.lisp](../../../host/unsupported.lisp) · [索引](../README.zh-CN.md)
+[`han.host:*supported-implementations*`](var-supported-implementations.zh-CN.md) · [`han.host:argv`](argv.zh-CN.md) · [parameters.lisp](../../../host/parameters.lisp) · [unsupported.lisp](../../../host/unsupported.lisp) · [索引](../README.zh-CN.md)

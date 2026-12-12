@@ -12,7 +12,7 @@
 
 ## Description
 
-Register the body under the literal symbol `name` and return that symbol. The body runs later when selected by a runner. Give it an empty parameter list because runners call the function with zero arguments. Registering the same symbol again replaces its previous case and moves it to the newest registration position.
+Register the body under the literal symbol `name` and return that symbol. The body runs later when selected by a runner. Give it an empty parameter list because runners call the function with zero arguments. Registering the same symbol again replaces its previous case and moves it to the newest registration position. Loading the runtime again preserves the current registry. After an explicit reset, load `load-han.dev.lisp` to register the Han suite again.
 
 ## Examples
 
@@ -35,4 +35,4 @@ Registration records the body for later execution. Watch a lexical counter as th
 ;; => (0 T 1)
 ```
 
-[`run-test`](run-test.md) · [`*tests*`](var-tests.md) · [Source](../../../test/core.lisp#L13) · [Index](../README.md)
+[`run-test`](run-test.md) · [`*tests*`](var-tests.md) · [Source](../../../test/core.lisp#L14) · [Index](../README.md)

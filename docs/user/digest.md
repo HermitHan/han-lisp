@@ -23,6 +23,8 @@ Han preserves line endings and any existing byte order mark. It neither inserts 
 
 ## Read a whole file or a suffix
 
+`sha256-file` and `crc32-file` take CL pathname designators. For a literal OS filename that may contain CL escapes, [read the bytes first](host.md#filename-conventions), then call `sha256-octets` or `crc32-octets`.
+
 The file functions open an octet stream, read in chunks and close it on exit. An empty file gives the digest of zero bytes. A missing or unreadable file signals a file access error. The stream functions start at the current position and leave the stream open at EOF. In this frame the first byte identifies the record type. Skip it to check only the payload.
 
 For stream digests, Han checks the element type reported by the open stream. An implementation may widen a request for four-bit elements to unsigned octets. A stream that still reports four-bit elements is rejected before any read.

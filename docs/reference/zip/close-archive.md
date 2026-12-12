@@ -12,7 +12,7 @@
 
 ## Description
 
-Close the input file associated with `archive`. Repeated closes are safe and return `t`. Reading from a closed archive or closing the handle inside its own read callback signals `zip-error`. Prefer `with-open-archive` when the lifetime is confined to one form.
+Close the input file associated with `archive`. Repeated closes are safe and return `t`. Reading from a closed archive or closing the handle inside its own read callback signals [`zip-state-error`](zip-state-error.md). Prefer `with-open-archive` when the lifetime is confined to one form.
 
 ## Examples
 

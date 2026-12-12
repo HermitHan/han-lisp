@@ -12,7 +12,7 @@
 
 ## Description
 
-Test whether `value` is a hash table. Every object constructed or parsed by Han satisfies this predicate. A hash table built by other code also satisfies it, even if it contains keys or values unsuitable for JSON.
+Test whether `value` is a hash table. Every object constructed or parsed by Han satisfies this predicate. A hash table built by other code also satisfies it, even if it contains keys or values unsuitable for JSON. Use an `equal` table with string keys for lookups by text.
 
 ## Examples
 

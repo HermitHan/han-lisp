@@ -12,7 +12,9 @@
 
 ## 说明
 
-依次读取 `TMPDIR`、`TEMP`、`TMP`，均缺失时使用 `/tmp/`。返回目录形式的 pathname。此操作不会创建目录、预留唯一文件名或验证可写性。
+依次选择 `TMPDIR`、`TEMP`、`TMP` 中第一个非空值作为 Unix 字面目录名，全部缺失或为空时使用 `/tmp/`。输入末尾有无斜杠都返回目录 pathname。此函数不会创建目录、检查可用性或预留唯一名称。
+
+如果选定的目录被解析为通配或逻辑 pathname，Han 会发出 `file-error`。ECL 26.5.5 会把目录名中的 `\`、`*` 和 `?` 视为通配字符。
 
 ## 示例
 
@@ -41,7 +43,7 @@
    (list "/usr/bin/env" "-u" "TMPDIR" "-u" "TEMP" "-u" "TMP" #+(or ecl ccl) (first (han.host:argv t)) #-(or ecl ccl) (han.host:find-executable "sbcl")
          #+ecl "--norc" #+ccl "--no-init" #-(or ecl ccl) "--no-userinit"
          #+ecl "--nodebug" #+ccl "--batch" #-(or ecl ccl) "--non-interactive"
-         "--load" (namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
+         "--load" (han.host:native-namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
          "--eval" "(assert (string= \"/tmp/\" (namestring (han.host:temporary-directory))))" "--eval" "(han.host:quit)")))
 ;; => 0
 ```

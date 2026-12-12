@@ -14,6 +14,8 @@
 
 以二进制方式分块读取 `path` 指定的文件，计算 CRC-32/ISO-HDLC。退出时关闭文件，文件访问错误向调用者传递。结果是 32 位无符号整数。只有在文件中读写这个字段时才需要处理字节序。
 
+文件参数遵循 Common Lisp 的 `open` 规则。字符串按 CL 名称字符串解析，可能包含转义或通配语法。请传入能准确指向目标文件的具体 pathname。 对于 Unix 字面文件名，可用 [read-regular-file-octets](../host/read-regular-file-octets.zh-CN.md) 限量读取，再将结果交给 [crc32-octets](crc32-octets.zh-CN.md)。
+
 ## 示例
 
 核对保存了回车和换行两个字节的文件。

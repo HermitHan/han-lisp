@@ -12,7 +12,7 @@
 
 ## Description
 
-Return a JSON string. The writer sorts object keys by `string<` and uses two spaces per level and a trailing newline by default. `:indent nil` selects compact output without a trailing newline. Supply string-keyed objects, vectors, strings, integers, floats or the literals `t`, `nil`, `:false` and `:null`. Unsupported values such as ratios signal `json-error`. Integers always use decimal notation, independent of the caller’s printer base and radix. Finite floats use JSON number syntax; the precise spelling is implementation-dependent. Non-ASCII characters are escaped, with a surrogate pair for scalars above U+FFFF. Unmappable characters signal `json-error`.
+Return a JSON string. The writer sorts object keys by `string<` and uses two spaces per level and a trailing newline by default. `:indent nil` selects compact output without a trailing newline. Supply string-keyed objects, vectors, strings, integers, floats or the literals `t`, `nil`, `:false` and `:null`. Unsupported values such as ratios signal `json-error`. Integers always use decimal notation, independent of the caller’s printer base and radix. Finite floats use JSON number syntax; the precise spelling is implementation-dependent. Non-ASCII characters are escaped, with a surrogate pair for scalars above U+FFFF. Unmappable characters signal `json-error`. A non-string object key signals `json-error`.
 
 ## Examples
 
@@ -57,4 +57,4 @@ Encoding a ratio requires an application decision about how to represent it.
 ;; signals han.json:json-error
 ```
 
-[`write-json`](write-json.md) · [`write-json-file`](write-json-file.md) · [Source](../../../json/core.lisp#L496) · [Index](../README.md)
+[`write-json`](write-json.md) · [`write-json-file`](write-json-file.md) · [Source](../../../json/core.lisp#L509) · [Index](../README.md)

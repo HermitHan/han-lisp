@@ -12,7 +12,7 @@
 
 ## Description
 
-Clear the registry in the current binding of `*tests*` and return `t`. Future runs see an empty suite until new tests are registered. In a shared REPL, a local binding limits the reset to the suite under construction.
+Clear the registry in the current binding of `*tests*` and return `t`. Future runs see an empty suite until new tests are registered. In a shared REPL, a local binding limits the reset to the suite under construction. Loading the runtime again preserves the current registry. After an explicit reset, load `load-han.dev.lisp` to register the Han suite again.
 
 ## Examples
 
@@ -37,4 +37,4 @@ Resetting again is harmless. A subsequent full run reports two zero counts.
 ;; => values (0 0)
 ```
 
-[`*tests*`](var-tests.md) · [`run-all-tests`](run-all-tests.md) · [Source](../../../test/core.lisp#L9) · [Index](../README.md)
+[`*tests*`](var-tests.md) · [`run-all-tests`](run-all-tests.md) · [Source](../../../test/core.lisp#L10) · [Index](../README.md)

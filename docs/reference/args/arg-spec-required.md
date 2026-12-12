@@ -15,6 +15,8 @@
 
 Return whether the declaration requires a value. During binding an unsatisfied required argument produces a diagnostic. Parsing `!` sets this flag for a single-value option, and flag declarations are always optional.
 
+A required default that consists of a single reference can still be missing. The binder checks the final status of the reference chain and reports `:missing-required` for `:missing`. An explicit empty value with status `:input` satisfies the requirement.
+
 ## Examples
 
 Inspect a single-value option declared with an exclamation mark.

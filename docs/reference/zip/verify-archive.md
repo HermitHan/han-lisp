@@ -12,7 +12,7 @@
 
 ## Description
 
-Read and verify every entry, checking the compressed boundary, decoded length and CRC-32 of each member. Return the number of verified entries and the sum of their decoded sizes. The first corrupt member signals `zip-integrity-error` and stops verification. The reader does not retain all payloads or extract files. The check covers ZIP integrity. A trusted external digest is needed to establish that a specific archive was received.
+Read and verify every entry, checking the compressed boundary, decoded length and CRC-32 of each member. Return the number of verified entries and the sum of their decoded sizes. The first corrupt member signals `zip-integrity-error` and stops verification. The reader does not retain all payloads or extract files. The check covers ZIP integrity. A trusted external digest is needed to establish that a specific archive was received. Calling this on a closed archive signals [`zip-state-error`](zip-state-error.md).
 
 ## Examples
 

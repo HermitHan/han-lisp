@@ -15,6 +15,8 @@
 
 Return the table of declarations keyed by lookup name. `parse-args-spec` builds an `equalp` table, so a string key can be queried with different letter case. Values are `arg-spec` records.
 
+Hash-table iteration does not give declaration order. Han tracks that order separately. Any keys added directly after parsing follow the original keys in missing-argument diagnostics, with position numbers first and names sorted by `string<`.
+
 ## Examples
 
 Find a declaration with differently cased input.

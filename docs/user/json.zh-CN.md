@@ -22,13 +22,24 @@
 
 | JSON 输入 | 对应的 Lisp 值 |
 | --- | --- |
-| 对象，包括 `{}` | 采用 `equal` 比较的哈希表。重复键取最后一次出现的值。 |
+| 对象，包括 `{}` | 采用 `equal` 比较的哈希表。默认对重复键保留最后一次出现的值。 |
 | 数组，包括 `[]` | 向量，`[]` 对应空向量。使用 `aref` 或 `elt`，索引从 0 开始。 |
 | 字符串 | Lisp 字符串。解析时会处理转义，包括成对的 Unicode 代理项转义。 |
 | 数值 | 整数字面量解析为 Lisp 整数，带小数点或指数的数解析为双精度浮点数。 |
 | `true`、`false`、`null` | 分别对应 `t`、`nil`、`:null`。 |
 
-如果文档要求键名唯一，解析时要检查[解码后重复的键](../reference/json/parse-json.zh-CN.md)。生成哈希表后已无法判断一个键出现过几次。核对文档摘要时，先用 [`sha256-file`](../reference/digest/sha256-file.zh-CN.md) 或 [`sha256-octets`](../reference/digest/sha256-octets.zh-CN.md) 校验原始字节。重新编码可能改变空白、转义写法或键的顺序。
+若格式要求键名唯一，将原文传给 [`parse-json-unique-keys`](../reference/json/parse-json-unique-keys.zh-CN.md)。生成哈希表后已无法判断一个键出现过几次。核对文档摘要时，先用 [`sha256-file`](../reference/digest/sha256-file.zh-CN.md) 或 [`sha256-octets`](../reference/digest/sha256-octets.zh-CN.md) 校验原始字节。重新编码可能改变空白、转义写法或键的顺序。
+
+例如，转义写法可能重复已有字段，即使该字段的第一个值是 `false` 也会被识别。
+
+```lisp
+(handler-case
+    (han.json:parse-json-unique-keys "{\"ok\":false,\"\\u006fk\":true}")
+  (han.json:json-error () :rejected))
+;; => :REJECTED
+```
+
+自行构建对象时应使用字符串键和 `equal` 哈希表。`json-object-p` 仅判断容器类型。列举键名或编码对象时遇到非字符串键会触发 `json-error`。
 
 ## 构建并输出文档
 
@@ -45,6 +56,8 @@
 
 编码时，对象字段按宿主 Lisp 的 `string<` 顺序输出；这不保证不同实现产生逐字节完全相同的文本。默认参数 `:indent 2` 使每层缩进两个空格，并在文末换行。指定 `:indent nil` 可得到结尾没有换行的紧凑字符串。数值可用整数或浮点数。已有非空列表可用 `(coerce items 'vector)` 转为数组。编码器也接受 `:false` 来表示 JSON 的 `false`。
 
+文件接口按 CL 路径语法解释文件名，尤其要注意 `write-json-file` 会覆盖 CL 解析器选中的文件。若原生文件名含反斜杠或通配字符，读写前请先了解[文件名的两种表示](host.zh-CN.md#文件名的两种表示)。
+
 ## 字符与数值的边界
 
 `\u6C49` 这样的转义解析为一个 Lisp 字符；`\uD83D\uDE00` 这样的代理对也解析为一个字符（U+1F600）。单独的代理码或宿主无法映射的标量会触发 [`json-error`](../reference/json/json-error.zh-CN.md)。写字符串时，可打印 ASCII 范围之外的字符会被转义，因此直接输入字符和输入等价的 Unicode 转义，重新编码后结果相同。文件接口指定 UTF-8；传给 `write-json` 的字符流沿用打开时的编码。
@@ -60,6 +73,7 @@
 | 读取与构造 | 行为 |
 | --- | --- |
 | [`(parse-json string)`](../reference/json/parse-json.zh-CN.md) | 解析一个完整 JSON 值，允许末尾空白。语法错误、尾逗号或尾随的第二个值会触发 [`json-error`](../reference/json/json-error.zh-CN.md)。 |
+| [`(parse-json-unique-keys string)`](../reference/json/parse-json-unique-keys.zh-CN.md) | 拒绝任意对象内解码后相同的键。诊断给出第二次出现时的字符偏移量，从 0 计数。 |
 | [`(parse-json-file path)`](../reference/json/parse-json-file.zh-CN.md)、[`(read-json-file path)`](../reference/json/read-json-file.zh-CN.md) | 按 UTF-8 将文件完整读入并解析，二者都返回解码值。文件系统错误按原有条件类型传出。 |
 | [`(make-json-object &optional pairs)`](../reference/json/make-json-object.zh-CN.md) | 接受由字符串键 cons 对组成的列表，例如 `'(("count" . 2))`，返回新对象。 |
 | [`(json-object &rest pairs)`](../reference/json/json-object.zh-CN.md)、[`(json-array &rest values)`](../reference/json/json-array.zh-CN.md) | 将逐个传入的键值对构造成新对象，或将逐个传入的值组成向量。 |

@@ -12,7 +12,7 @@
 
 ## Description
 
-Return a fresh octet vector for the member whose name matches the supplied string exactly. Only that member is decoded. Han checks its compressed boundary, decoded length and CRC-32 before returning the bytes. A missing entry signals `zip-error`. Corrupt payload data signals `zip-integrity-error`. Use `map-entry-chunks` for results too large to retain in memory.
+Return a fresh octet vector for the member whose name matches the supplied string exactly. Only that member is decoded. Han checks its compressed boundary, decoded length and CRC-32 before returning the bytes. A missing member signals [`zip-entry-not-found`](zip-entry-not-found.md). Corrupt payload data signals `zip-integrity-error`. Use `map-entry-chunks` for results too large to retain in memory. Calling this on a closed archive signals [`zip-state-error`](zip-state-error.md).
 
 ## Examples
 

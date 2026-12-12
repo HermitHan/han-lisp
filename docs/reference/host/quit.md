@@ -24,7 +24,7 @@ Exit a child Lisp process with code 7 and read the code in its parent.
    (list #+(or ecl ccl) (first (han.host:argv t)) #-(or ecl ccl) (han.host:find-executable "sbcl")
          #+ecl "--norc" #+ccl "--no-init" #-(or ecl ccl) "--no-userinit"
          #+ecl "--nodebug" #+ccl "--batch" #-(or ecl ccl) "--non-interactive"
-         "--load" (namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
+         "--load" (han.host:native-namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
          "--eval" "(han.host:quit 7)")))
 ;; => 7
 ```
@@ -37,7 +37,7 @@ Use the default success exit after flushing a result. Only the child Lisp image 
      (list #+(or ecl ccl) (first (han.host:argv t)) #-(or ecl ccl) (han.host:find-executable "sbcl")
            #+ecl "--norc" #+ccl "--no-init" #-(or ecl ccl) "--no-userinit"
            #+ecl "--nodebug" #+ccl "--batch" #-(or ecl ccl) "--non-interactive"
-           "--load" (namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
+           "--load" (han.host:native-namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
            "--eval" "(progn (write-line \"READY\" *error-output*) (finish-output *error-output*) (han.host:quit))"))
   (declare (ignore stdout))
   (list code (not (null (search "READY" stderr)))))

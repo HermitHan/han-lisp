@@ -22,6 +22,8 @@ CCL 上使用 `:input :stream` 可取得实时写入子进程的管道。传入�
 
 ECL 和 CCL 在显式传入 `:directory` 时，要求系统 C 库支持在 `posix_spawn` 期间切换子进程工作目录。如果 C 库缺少这项操作，此调用会触发启动错误。
 
+可直接把 [`find-executable`](find-executable.zh-CN.md) 返回的文件名作为 `program`。如需把物理 pathname 转为字符串传入，请使用 [`native-namestring`](native-namestring.zh-CN.md) 保留文件名中的字面字符。
+
 ## 示例
 
 启动一个 shell，等待它结束，再读取输出和退出码。

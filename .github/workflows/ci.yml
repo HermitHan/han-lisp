@@ -13,7 +13,7 @@ jobs:
   test:
     name: ${{ matrix.lisp }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: ${{ matrix.lisp == 'ecl' && 75 || 45 }}
     strategy:
       fail-fast: false
       matrix:
@@ -93,7 +93,7 @@ jobs:
           XDG_CACHE_HOME: ${{ runner.temp }}/han-cache
         run: python3 scripts/check-docs.py --implementation "$IMPLEMENTATION" --lisp "${CCL_BIN:-$IMPLEMENTATION}"
 
-      - name: Run library tests and reference examples
+      - name: Check architecture, loading, library tests and reference examples
         env:
           IMPLEMENTATION: ${{ matrix.lisp }}
           XDG_CACHE_HOME: ${{ runner.temp }}/han-cache
@@ -103,5 +103,26 @@ jobs:
             ecl)  lisp=(ecl -norc -shell) ;;
             ccl)  lisp=("$CCL_BIN" --no-init --batch --quiet --load) ;;
           esac
+          python3 scripts/check-architecture.py
+          "${lisp[@]}" scripts/check-loading.lisp
           "${lisp[@]}" scripts/check-suite.lisp
           "${lisp[@]}" scripts/check-reference.lisp
+
+      - name: Check a checkout with spaces and brackets in its path
+        if: matrix.lisp == 'sbcl'
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}/han-cache
+        run: |
+          other="$RUNNER_TEMP/Han [download]"
+          mkdir "$other"
+          git archive HEAD | tar -xf - -C "$other"
+          check=(sbcl --no-sysinit --no-userinit --script)
+          HAN_TEST_OTHER_CHECKOUT="$other" "${check[@]}" scripts/check-loading.lisp
+          cd "$other"
+          printf '%s\n' '(stringp (han.host:version nil))' ';; => t' |
+            "${check[@]}" scripts/check-reference.lisp --example |
+            grep -Fx 'HAN-REFERENCE-EXAMPLE-PASSED'
+
+      - name: Check supervised delivery with SBCL
+        if: matrix.lisp == 'sbcl'
+        run: python3 scripts/check-supervision.py sbcl

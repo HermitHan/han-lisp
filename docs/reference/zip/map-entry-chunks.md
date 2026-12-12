@@ -16,7 +16,7 @@ Read the named entry in order. Each callback receives a borrowed octet vector, a
 
 Pass a function designator as the callback, either a function or a symbol naming a function. Han resolves it before reading member data, even for an empty member. An empty member delivers zero bytes and never calls the function.
 
-The final length and CRC checks can fail after the callback has run. Commit results only on normal return. Starting another read or closing the same archive inside the callback signals `zip-error`. A missing member signals `zip-error` and corrupted data signals `zip-integrity-error`.
+The final length and CRC checks can fail after the callback has run. Commit results only on normal return. Starting another read or closing the same archive inside the callback signals [`zip-state-error`](zip-state-error.md). A missing member signals [`zip-entry-not-found`](zip-entry-not-found.md) and corrupted data signals `zip-integrity-error`.
 
 Han ignores the callback’s return values. Errors raised by the callback propagate unchanged. If you catch one inside the open archive’s scope, you can read another member using the same handle.
 

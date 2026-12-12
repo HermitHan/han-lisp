@@ -44,10 +44,11 @@
 | [`file-exists-p path`](../reference/path/file-exists-p.zh-CN.md)、[`directory-exists-p path`](../reference/path/directory-exists-p.zh-CN.md) | 分别返回探测到的文件或目录 pathname，未探测到匹配项时返回 `nil`。 |
 | [`directory-files directory`](../reference/path/directory-files.zh-CN.md)、[`subdirectories directory`](../reference/path/subdirectories.zh-CN.md) | 分别列出直接子文件和直接子目录，元素为 pathname。需要固定顺序时由调用方排序。 |
 | [`copy-file source target`](../reference/path/copy-file.zh-CN.md) | 按字节复制，创建缺少的父目录，覆盖已有目标文件，返回传入的 target。 |
+| [`delete-directory-tree-checked directory &key (if-does-not-exist :ignore)`](../reference/path/delete-directory-tree-checked.zh-CN.md) | 删除由调用方管理的目录树。拒绝末段为符号链接的路径，带尾斜线时也拒绝。调用方必须控制父目录并排除路径被并发替换的情况。 |
 | [`delete-directory-tree directory &key (validate t) (if-does-not-exist :ignore)`](../reference/path/delete-directory-tree.zh-CN.md) | 递归删除已有目录，成功返回 `t`。默认校验会拒绝文件系统根目录。目标缺失时 `:ignore` 返回 `nil`，`:error` 报错。实现调用 Unix 的 `rm`。 |
-| [`temporary-directory`](../reference/path/temporary-directory.zh-CN.md) | 依次从 `TMPDIR`、`TEMP`、`TMP`、`/tmp/` 选取临时目录，返回目录 pathname。创建临时文件时由调用方选择唯一的子路径。 |
+| [`temporary-directory`](../reference/path/temporary-directory.zh-CN.md) | 依次选用 `TMPDIR`、`TEMP`、`TMP` 中第一个非空的 Unix 字面目录名，默认 `/tmp/`，返回目录 pathname。创建临时文件时由调用方选择唯一的子路径。 |
 | [`help &optional stream`](../reference/path/help.zh-CN.md)、[`version &optional stream`](../reference/path/version.zh-CN.md) | 返回帮助文本或版本字符串，默认同时写到 `*standard-output*`。传 `nil` 只取字符串。 |
 
-需要在读者可能仍打开旧文件时替换它，可以在目标所在文件系统准备一个普通文件，将两个字面文件名交给宿主层。已有文件名字符串可以直接传入。如果持有 pathname 对象，可先用 `han.path:->namestring` 取得其字符串表示。[原子替换文件](../reference/host/atomic-replace-file.zh-CN.md)
+需要在读者可能仍打开旧文件时替换它，可以在目标所在文件系统准备一个普通文件，将两个字面文件名交给宿主层。已有文件名字符串可以直接传入。如果持有物理 pathname，使用 [`han.host:native-namestring`](../reference/host/native-namestring.zh-CN.md)。需要 Lisp 表示时再用 `han.path:->namestring`。[原子替换文件](../reference/host/atomic-replace-file.zh-CN.md)
 
 文件锁和 UTF-8 追加写入见 [han.host](host.zh-CN.md)。导出列表和更多例子见[包定义](../../path/package.lisp)与[测试](../../path/test.lisp)。

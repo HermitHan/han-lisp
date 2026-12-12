@@ -12,7 +12,7 @@
 
 ## 说明
 
-返回 JSON 字符串。对象键按 `string<` 排序，默认每层缩进两个空格、末尾带换行。`:indent nil` 输出紧凑文本，末尾没有换行。可编码字符串键对象、向量、字符串、整数、浮点数，以及 `t`、`nil`、`:false`、`:null`。有理分数等不支持的值会触发 `json-error`。整数始终以十进制写出，不受调用方打印基数和进制标记设置的影响。有限浮点数使用合法的 JSON 数字语法，具体写法可以因实现而异。非 ASCII 字符会被转义，超过 U+FFFF 的标量使用代理对；遇到无法映射的字符时触发 `json-error`。
+返回 JSON 字符串。对象键按 `string<` 排序，默认每层缩进两个空格、末尾带换行。`:indent nil` 输出紧凑文本，末尾没有换行。可编码字符串键对象、向量、字符串、整数、浮点数，以及 `t`、`nil`、`:false`、`:null`。有理分数等不支持的值会触发 `json-error`。整数始终以十进制写出，不受调用方打印基数和进制标记设置的影响。有限浮点数使用合法的 JSON 数字语法，具体写法可以因实现而异。非 ASCII 字符会被转义，超过 U+FFFF 的标量使用代理对；遇到无法映射的字符时触发 `json-error`。若对象含有非字符串键，会触发 `json-error`。
 
 ## 示例
 
@@ -57,4 +57,4 @@
 ;; signals han.json:json-error
 ```
 
-[`write-json`](write-json.zh-CN.md) · [`write-json-file`](write-json-file.zh-CN.md) · [源码](../../../json/core.lisp#L496) · [索引](../README.zh-CN.md)
+[`write-json`](write-json.zh-CN.md) · [`write-json-file`](write-json-file.zh-CN.md) · [源码](../../../json/core.lisp#L509) · [索引](../README.zh-CN.md)

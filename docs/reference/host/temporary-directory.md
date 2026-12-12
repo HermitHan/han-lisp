@@ -12,7 +12,9 @@
 
 ## Description
 
-Selects the first available environment value among `TMPDIR`, `TEMP`, and `TMP`, falling back to `/tmp/`. Returns the selected path in directory form. This operation neither creates a directory nor reserves a unique name or verifies writability.
+Uses the first nonempty value of `TMPDIR`, `TEMP` or `TMP` as a literal Unix directory, falling back to `/tmp/` if none is set to a nonempty value. Returns a directory pathname with or without a trailing slash in the input. Han does not create the directory, check access or reserve a unique name.
+
+If the selected path produces a wild or logical pathname, Han signals `file-error`. ECL 26.5.5 treats `\`, `*` and `?` in directory names as wild.
 
 ## Examples
 
@@ -41,7 +43,7 @@ Check the directory Han selects when TMPDIR, TEMP, and TMP are all absent.
    (list "/usr/bin/env" "-u" "TMPDIR" "-u" "TEMP" "-u" "TMP" #+(or ecl ccl) (first (han.host:argv t)) #-(or ecl ccl) (han.host:find-executable "sbcl")
          #+ecl "--norc" #+ccl "--no-init" #-(or ecl ccl) "--no-userinit"
          #+ecl "--nodebug" #+ccl "--batch" #-(or ecl ccl) "--non-interactive"
-         "--load" (namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
+         "--load" (han.host:native-namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
          "--eval" "(assert (string= \"/tmp/\" (namestring (han.host:temporary-directory))))" "--eval" "(han.host:quit)")))
 ;; => 0
 ```

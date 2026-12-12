@@ -12,7 +12,9 @@
 
 ## 说明
 
-创建缺少的父目录，并把值以 UTF-8 写入文件，目标已存在时会覆盖。返回调用方传入的 `path`。格式控制与 `write-json` 相同。序列化和文件错误会传出，失败时目标中可能已有部分内容。示例使用 UIOP 管理的临时路径。
+创建缺少的父目录，并把值以 UTF-8 写入文件，目标已存在时会覆盖。返回调用方传入的 `path`。格式控制与 `write-json` 相同。序列化和文件错误会传出，失败时目标中可能已有部分内容。示例使用 UIOP 管理的临时路径。若对象含有非字符串键，会触发 `json-error`。
+
+文件参数遵循 Common Lisp 的 `open` 规则。字符串按 CL 名称字符串解析，可能包含转义或通配语法。请传入能准确指向目标文件的具体 pathname。 如果只有原生文件名，请先阅读[按字节处理的示例](../../user/host.zh-CN.md#文件名的两种表示)。
 
 ## 示例
 
@@ -37,4 +39,4 @@
 ;; => "null"
 ```
 
-[`write-json`](write-json.zh-CN.md) · [`read-json-file`](read-json-file.zh-CN.md) · [源码](../../../json/core.lisp#L502) · [索引](../README.zh-CN.md)
+[`write-json`](write-json.zh-CN.md) · [`read-json-file`](read-json-file.zh-CN.md) · [源码](../../../json/core.lisp#L515) · [索引](../README.zh-CN.md)

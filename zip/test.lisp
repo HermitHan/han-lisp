@@ -180,6 +180,59 @@
                (han.zip:with-open-archive (archive path keyword limit)
                  (han.zip:list-entries archive))))))
 
+(deftest test-zip-limit-details ()
+  (%with-zip-fixture (path (%zip-test-mixed))
+    ;; max-total-size reports the running total at the first failure, even
+    ;; when the directory declares additional nonempty members.
+    (loop for (kind limit actual) in '((:max-archive-size 12 381)
+                                       (:max-directory-size 203 204)
+                                       (:max-entries 3 4)
+                                       (:max-entry-size 258 259)
+                                       (:max-total-size 261 262)
+                                       (:max-total-size 265 266))
+          do (let ((failure
+                     (handler-case
+                         (han.zip:with-open-archive (archive path kind limit)
+                           (han.zip:list-entries archive))
+                       (simple-error (e) e))))
+               (check-true (typep failure 'han.zip:zip-error))
+               (check-true (typep failure 'han.zip:zip-limit-error))
+               (check-equal kind (han.zip:zip-limit-kind failure))
+               (check-equal actual (han.zip:zip-limit-value failure))
+               (check-equal limit (han.zip:zip-limit-maximum failure))))))
+
+(deftest test-zip-missing-and-closed-conditions ()
+  (%with-zip-fixture (path (%zip-test-single))
+    (han.zip:with-open-archive (archive path)
+      (check-false (han.zip:find-entry archive "absent"))
+      (check-error (han.zip:zip-entry-not-found) (han.zip:read-entry archive "absent"))
+      (check-error (han.zip:zip-entry-not-found)
+        (han.zip:map-entry-chunks (constantly nil) archive "absent"))
+      (check-equal t (han.zip:close-archive archive))
+      (check-equal :closed
+                   (handler-case (han.zip:read-entry archive "absent")
+                     (han.zip:zip-state-error (e) (han.zip:zip-state-error-reason e))))
+      (check-error (han.zip:zip-state-error) (han.zip:archive-comment-length archive))
+      (check-error (han.zip:zip-state-error) (han.zip:find-entry archive "a.txt"))
+      (check-error (han.zip:zip-state-error) (han.zip:verify-archive archive)))))
+
+(deftest test-zip-busy-condition-and-unwind ()
+  (%with-zip-fixture (path (%zip-test-mixed))
+    (han.zip:with-open-archive (archive path)
+      (dolist (name '("a.txt" "A.txt"))
+        (dolist (operation (list (lambda () (han.zip:close-archive archive))
+                                 (lambda () (han.zip:read-entry archive name))
+                                 (lambda () (han.zip:verify-archive archive))))
+          (check-equal :busy
+                       (handler-case
+                           (han.zip:map-entry-chunks
+                            (lambda (buffer start end)
+                              (declare (ignore buffer start end))
+                              (funcall operation))
+                            archive name)
+                         (han.zip:zip-state-error (e) (han.zip:zip-state-error-reason e))))
+          (check-equal '(4 266) (multiple-value-list (han.zip:verify-archive archive))))))))
+
 (deftest test-zip-on-demand-and-integrity-errors ()
   ;; The second entry is corrupt. Indexing and reading other entries still
   ;; work. Both reading that entry and a full verification must signal.

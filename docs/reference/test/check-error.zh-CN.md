@@ -48,4 +48,4 @@
 ;; signals simple-error
 ```
 
-[`check-true`](check-true.zh-CN.md) · [`run-test`](run-test.zh-CN.md) · [源码](../../../test/core.lisp#L50) · [索引](../README.zh-CN.md)
+[`check-true`](check-true.zh-CN.md) · [`run-test`](run-test.zh-CN.md) · [源码](../../../test/core.lisp#L51) · [索引](../README.zh-CN.md)

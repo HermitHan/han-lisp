@@ -43,6 +43,12 @@ The second value from `get-arg` distinguishes supplied input from a default. Blo
 
 Separate long and short spellings with `/` inside parentheses. The shorthand entries `--` and `-` expand to the full name and its first character respectively. In argv a standalone `--` becomes a value with a lexer warning. Use an attached value such as `--limit=-2` to pass a leading minus to a single-value option.
 
+If several declarations use the same name, spelling differences in keys and references are ignored for case. Literal text is case-sensitive. For example, `q=@x.txt` and `q=@{X}.txt` merge, whereas `q=In/A` and `q=in/a` conflict.
+
+For built-ins, use `(make-hash-table :test #'equalp)` to match the case rules of declarations. A case-sensitive table also works if the spellings merged for one argument name or reference all select the same binding object or all miss. For example, if you merge the two `q` declarations above and supply only `"x"` in an `equal` table, [`bind-args`](../reference/args/bind-args.md) signals `simple-error` in either declaration order. Use the same spelling throughout to keep case-sensitive lookup.
+
+A required argument can take a default from an optional one. With `!(--)q=@x` and `(--)x`, omitting both produces `:missing-required` for `q`. Passing `--x=` satisfies the requirement with the empty string. A concatenation such as `q=@x.txt` skips missing parts, so omitting `x` leaves `".txt"`.
+
 ## Inspect diagnostics
 
 ```lisp
@@ -57,6 +63,8 @@ Separate long and short spellings with `/` inside parentheses. The shorthand ent
 ```
 
 A known binding can have status `:input`, `:default`, `:missing`, or `:conflict`. An unknown name returns two `nil` values. Missing required arguments, options missing a value, and duplicate single-value options or blocks produce `:error` diagnostics. Unknown options or slots and unused positional values produce `:warning` diagnostics. Filter by `arg-diagnostic-kind`. The `arg-diagnostic-code` can be `nil` for lexer warnings.
+
+Lexer warnings appear first in their original order. Binding diagnostics follow in token order, then those without a token position. Ties keep their generation order. Missing arguments come last in the order of first declaration. A manually supplied specification table lists numeric positions first, then names in `string<` order.
 
 ## Functions
 

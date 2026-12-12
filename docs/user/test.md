@@ -4,6 +4,8 @@
 
 `han.test` registers named Lisp forms and runs them in the current process. The runtime system `han` includes the framework, so applications can use it in their own tests. The development system `han.dev` also loads Han’s module tests.
 
+Reloading Han preserves registered tests. Use `reset-tests` to empty the current registry explicitly. To register the library suite again after a reset, load `load-han.dev.lisp`. ASDF can skip an ordinary load of a system that is already current. Start a fresh process to check for deleted or renamed tests.
+
 ## Test a return-value contract
 
 A useful configuration test checks both values from a lookup. The following test catches a change that treats an explicitly false setting as a missing field.

@@ -47,4 +47,4 @@ Use a string when looking up an object key. An integer index is for vectors.
 ;; signals han.json:json-error
 ```
 
-[`set-json`](set-json.md) · [`json-null-p`](json-null-p.md) · [Source](../../../json/core.lisp#L49) · [Index](../README.md)
+[`set-json`](set-json.md) · [`json-null-p`](json-null-p.md) · [Source](../../../json/core.lisp#L51) · [Index](../README.md)

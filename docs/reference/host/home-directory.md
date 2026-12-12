@@ -12,7 +12,9 @@
 
 ## Description
 
-Looks for an existing directory at the path in `HOME`. When that lookup returns `nil`, tries `user-homedir-pathname`. Returns the namestring of the first directory found, or `nil` if both lookups fail.
+Checks a nonempty `HOME` as a literal Unix directory. If it is unset, empty or the directory cannot be found, tries `user-homedir-pathname`. Returns the CL namestring of the first existing directory, or `nil` if neither lookup succeeds. To use that namestring as an OS argument, convert it with `(han.host:native-namestring (pathname home))`.
+
+If the selected path produces a wild or logical pathname, Han signals `file-error`. ECL 26.5.5 treats `\`, `*` and `?` in directory names as wild.
 
 ## Examples
 

@@ -12,7 +12,7 @@ han.zip:zip-limit-error  <:  han.zip:zip-error
 
 ## Description
 
-Signals that the archive exceeds a configured limit on file size, central directory bytes, entry count, decoded entry size or total decoded size. Opening checks declared sizes before delivering member data. Repeated reads of one member do not increase the declared archive total.
+Signals that the archive exceeds a configured limit on file size, central directory bytes, entry count, decoded entry size or total decoded size. Opening checks declared sizes before delivering member data. Repeated reads of one member do not increase the declared archive total. Inspect [`zip-limit-kind`](zip-limit-kind.md), [`zip-limit-value`](zip-limit-value.md) and [`zip-limit-maximum`](zip-limit-maximum.md) for the option, observed amount and configured maximum.
 
 ## Examples
 

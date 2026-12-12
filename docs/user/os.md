@@ -4,6 +4,8 @@
 
 Use `han.os` when a program needs to read a stream, inspect the environment, or collect the output of a command. All names in the tables belong to `han.os`.
 
+For concurrent byte capture, deadlines or cancellation, see [han.process](process.md).
+
 ## Read some lines, then keep going
 
 Supply an existing stream to consume just part of it and continue from the same position.
@@ -17,7 +19,7 @@ Supply an existing stream to consume just part of it and continue from the same 
 
 | Operation | Input and result |
 | --- | --- |
-| [`keep-read &optional stream limit`](../reference/os/keep-read.md), [`keep-read-char &optional stream limit`](../reference/os/keep-read-char.md), [`keep-read-line &optional stream limit`](../reference/os/keep-read-line.md) | Return a list of Lisp objects, characters, or lines in input order. Each defaults to `*standard-input*`. A `nil` limit reads to EOF. An integer limit caps the number read. A function receives the accumulated list in **reverse** order before every read, including the first, and returns true to continue. |
+| [`keep-read &optional stream limit`](../reference/os/keep-read.md), [`keep-read-char &optional stream limit`](../reference/os/keep-read-char.md), [`keep-read-line &optional stream limit`](../reference/os/keep-read-line.md) | Return a list of Lisp objects, characters, or lines in input order. Each defaults to `*standard-input*`. A `nil` limit reads to EOF. With a real limit, another item is read only while the count is below the limit. Zero and negative limits leave the stream untouched. A function receives the accumulated list in **reverse** order before every read, including the first, and returns true to continue. |
 | [`load-lines input`](../reference/os/load-lines.md) | Reads all remaining lines from a character stream, or opens a filename (string or pathname) as UTF-8. Returns a list of strings without line endings. A missing file signals an error. The caller retains ownership of a supplied stream. |
 | [`load-string input`](../reference/os/load-string.md) | Accepts the same input and joins the lines with a newline **between** adjacent entries. A final line terminator in the input is omitted. |
 
@@ -61,14 +63,16 @@ A shell is useful for redirections. The quoted argument below contains both an a
 
 With `:wait nil`, `run-shell-command` returns **four values** in order, the stdout stream, the stderr stream, `nil` in the exit-code position, and a `han.host:host-process`. In this mode `lines` has no effect. The caller consumes the pipes, calls `han.host:process-wait` to collect completion, reads `han.host:process-exit-code`, and releases resources with `han.host:process-close`. If the child may write heavily to both streams, arrange to drain both or use synchronous capture. See [process control](host.md).
 
+`load-lines` and `load-string` accept CL pathname designators or streams. Preserve any literal Unix filename separately when you also need to supply it as a command argument.
+
 ## Find configuration and executables
 
 | Operation | Result |
 | --- | --- |
 | [`getenv-default name default`](../reference/os/getenv-default.md), [`require-env name`](../reference/os/require-env.md) | Read the named variable as a string. The first returns the supplied fallback when unset, the second signals an error. A variable set to the empty string counts as present. ECL preserves long UTF-8 values. |
 | [`current-user &optional (default "World")`](../reference/os/current-user.md) | Reads `USER`, then `LOGNAME`, then uses the supplied default. |
-| [`current-directory`](../reference/os/current-directory.md), [`home-directory`](../reference/os/home-directory.md) | Return a directory namestring or `nil`. The home query tries an existing `HOME` and then the Lisp user home directory. |
-| [`find-executable program`](../reference/os/find-executable.md) | For a pathname-like string, tries it directly. For a bare name, searches `PATH` and then built-in Unix directories. The primary value is the first matching file or `nil`. Further matches can be returned as additional values. The lookup tests file existence only. |
+| [`current-directory`](../reference/os/current-directory.md), [`home-directory`](../reference/os/home-directory.md) | Return a directory namestring or `nil`. The home query tries a nonempty `HOME` as a literal Unix path, then the Lisp user home directory. |
+| [`find-executable program`](../reference/os/find-executable.md) | For a pathname-like string, tries it directly. For a bare name, searches `PATH` and then built-in Unix directories. The primary value is the first matching file or `nil`. Further matches can be returned as additional values. Relative lookups use `*default-pathname-defaults*`. A match confirms existence only. |
 | [`help &optional stream`](../reference/os/help.md), [`version &optional stream`](../reference/os/version.md) | Return the help text or version string and print to `stream` (default `*standard-output*`). Pass `nil` for just the string. |
 
 See the [package definition](../../os/package.lisp) and [tests](../../os/test.lisp).

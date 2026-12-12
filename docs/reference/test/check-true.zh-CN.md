@@ -30,4 +30,4 @@
 ;; signals simple-error
 ```
 
-[`check-false`](check-false.zh-CN.md) · [`check-equal`](check-equal.zh-CN.md) · [源码](../../../test/core.lisp#L31) · [索引](../README.zh-CN.md)
+[`check-false`](check-false.zh-CN.md) · [`check-equal`](check-equal.zh-CN.md) · [源码](../../../test/core.lisp#L32) · [索引](../README.zh-CN.md)

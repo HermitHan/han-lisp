@@ -15,6 +15,8 @@ han.args:args-spec
 
 All argument declarations for one command. The table maps their lookup names to individual specifications and is reused across invocations.
 
+`parse-args-spec` records the order in which keys first appear. Missing-argument diagnostics follow this order, even when several declarations share a key.
+
 ## Examples
 
 Recognize the schema for a command with one option.

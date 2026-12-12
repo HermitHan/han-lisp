@@ -15,6 +15,8 @@
 
 Return the zero-based token index after the command name, if the diagnostic refers to an input token. A missing declaration value may have no input position.
 
+An empty slot may also lack a position. A conflict on repeated single-value options points to the first occurrence. Diagnostics referring to the same position keep their generation order within the binding phase.
+
 ## Examples
 
 Locate a lexer warning in the original input.

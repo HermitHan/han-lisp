@@ -12,7 +12,7 @@ han.zip:zip-limit-error  <:  han.zip:zip-error
 
 ## 说明
 
-文件大小、中央目录字节数、成员数、单个成员解码后的大小或全部成员解码后的总量超出配置上限时发出此条件。打开归档时先核对声明值，再允许读取内容。重复读取同一个成员不增加归档的声明总量。
+文件大小、中央目录字节数、成员数、单个成员解码后的大小或全部成员解码后的总量超出配置上限时发出此条件。打开归档时先核对声明值，再允许读取内容。重复读取同一个成员不增加归档的声明总量。可用 [`zip-limit-kind`](zip-limit-kind.zh-CN.md)、[`zip-limit-value`](zip-limit-value.zh-CN.md) 和 [`zip-limit-maximum`](zip-limit-maximum.zh-CN.md) 取得选项名、检查值和设置的上限。
 
 ## 示例
 

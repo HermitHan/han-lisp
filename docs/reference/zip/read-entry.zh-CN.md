@@ -12,7 +12,7 @@
 
 ## 说明
 
-按传入的字符串精确匹配成员名，只解码该成员。检查压缩数据边界、解码后长度和 CRC-32 后才返回新建的字节向量。找不到成员会触发 `zip-error`，内容损坏会触发 `zip-integrity-error`。若不便在内存中保留完整结果，可以使用 `map-entry-chunks`。
+按传入的字符串精确匹配成员名，只解码该成员。检查压缩数据边界、解码后长度和 CRC-32 后才返回新建的字节向量。找不到成员会触发 [`zip-entry-not-found`](zip-entry-not-found.zh-CN.md)，内容损坏会触发 `zip-integrity-error`。若不便在内存中保留完整结果，可以使用 `map-entry-chunks`。在关闭的归档上调用此函数会触发 [`zip-state-error`](zip-state-error.zh-CN.md)。
 
 ## 示例
 

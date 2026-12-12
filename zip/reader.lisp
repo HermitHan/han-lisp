@@ -10,13 +10,15 @@
     (unwind-protect
          (let ((size (file-length in)))
            (unless size (unsupported "file without a known length"))
-           (check-limit size max-archive-size "archive bytes")
+           (check-limit size max-archive-size :max-archive-size)
            (setf archive (parse-directory in size max-directory-size max-entries
                                           max-entry-size max-total-size)))
       (unless archive (close in)))))
 
 (defun close-archive (archive)
-  (when (archive-busy archive) (fail 'zip-error "Cannot close an archive during a read."))
+  (when (archive-busy archive)
+    (error 'zip-state-error :reason :busy
+           :format-control "Cannot close an archive during a read."))
   (when (archive-stream archive)
     (close (archive-stream archive))
     (setf (archive-stream archive) nil))
@@ -29,7 +31,8 @@
          (close-archive ,handle)))))
 
 (defun require-open (archive)
-  (or (archive-stream archive) (fail 'zip-error "Archive has been closed.")))
+  (or (archive-stream archive)
+      (error 'zip-state-error :reason :closed :format-control "Archive has been closed.")))
 
 (defun archive-comment-length (archive)
   "Return the archive comment length in bytes without interpreting its contents."
@@ -46,7 +49,7 @@
   (values (gethash name (archive-index archive))))
 
 (defun require-entry (archive name)
-  (or (find-entry archive name) (fail 'zip-error "No member named ~S." name)))
+  (or (find-entry archive name) (fail 'zip-entry-not-found "No member named ~S." name)))
 
 (defun map-stored (input length function)
   (let ((buffer (make-array (min length 32768) :element-type '(unsigned-byte 8))))
@@ -57,7 +60,8 @@
         (decf length n)))))
 
 (defun consume-entry (archive entry function)
-  (when (archive-busy archive) (fail 'zip-error "Recursive read on one archive."))
+  (when (archive-busy archive)
+    (error 'zip-state-error :reason :busy :format-control "Recursive read on one archive."))
   (let ((in (require-open archive)) (crc (han.digest:make-crc32-context))
         (count 0) (in-callback nil))
     (flet ((consume (buffer start end)

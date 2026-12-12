@@ -12,7 +12,7 @@
 
 ## Description
 
-Reads lines in order and strips their line terminators. A `nil` limit reads to EOF, a count bounds the lines, and a function limit can inspect accumulated lines in reverse order before each read. In the example the marker is included in the first result and the following line remains in the stream.
+Reads lines in order and strips their line terminators. A `nil` limit reads to EOF, a real limit permits another line while the count is below it, and a function limit can inspect accumulated lines in reverse order before each read. In the example the marker is included in the first result and the following line remains in the stream. A zero or negative limit leaves the stream untouched. A limit of `1.5` permits up to two items.
 
 ## Examples
 

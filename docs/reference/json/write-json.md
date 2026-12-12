@@ -12,7 +12,7 @@
 
 ## Description
 
-Write JSON to the supplied character output stream and return the original Lisp value. The caller owns the stream. Pretty output ends in a newline. `:indent nil` writes compactly. An unsupported nested value can signal `json-error` after part of the document has already been written.
+Write JSON to the supplied character output stream and return the original Lisp value. The caller owns the stream. Pretty output ends in a newline. `:indent nil` writes compactly. An unsupported nested value can signal `json-error` after part of the document has already been written. A non-string object key signals `json-error`.
 
 ## Examples
 
@@ -36,4 +36,4 @@ Build a JSON Lines stream by adding a newline after each compact value.
 ;; => ("true" "null")
 ```
 
-[`encode-json`](encode-json.md) · [`write-json-file`](write-json-file.md) · [Source](../../../json/core.lisp#L488) · [Index](../README.md)
+[`encode-json`](encode-json.md) · [`write-json-file`](write-json-file.md) · [Source](../../../json/core.lisp#L501) · [Index](../README.md)

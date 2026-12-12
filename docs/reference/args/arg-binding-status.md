@@ -15,6 +15,8 @@
 
 Return the binder's classification, `:input`, `:default`, `:missing`, or `:conflict`. This is the status before evaluating a reference in a default expression.
 
+For example, `!output=@source` can retain `:default` here while `get-arg` reports `:missing` for an omitted `source` and the binder reports `:missing-required` for `output`.
+
 ## Examples
 
 Identify a value supplied by the caller.

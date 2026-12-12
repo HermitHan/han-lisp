@@ -22,6 +22,8 @@ On LispWorks, ECL and CCL, `(run-program "./worker" :directory dir ...)` selects
 
 On ECL and CCL, supplying `:directory` requires the system C library to support changing the child’s directory during `posix_spawn`. If that operation is unavailable, the call signals a launch error.
 
+A filename returned by [`find-executable`](find-executable.md) can be passed directly as `program`. For a physical pathname passed as a string, use [`native-namestring`](native-namestring.md) to preserve literal filename characters.
+
 ## Examples
 
 Start a shell, wait for it to finish, then read its output and exit code.

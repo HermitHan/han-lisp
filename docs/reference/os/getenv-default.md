@@ -35,7 +35,7 @@ Preserve an intentionally empty setting while using a non-string default for a m
    (list "/usr/bin/env" "-u" "HAN_DOCS_OPTION" "HAN_DOCS_TAG=" #+(or ecl ccl) (first (han.host:argv t)) #-(or ecl ccl) (han.host:find-executable "sbcl")
          #+ecl "--norc" #+ccl "--no-init" #-(or ecl ccl) "--no-userinit"
          #+ecl "--nodebug" #+ccl "--batch" #-(or ecl ccl) "--non-interactive"
-         "--load" (namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
+         "--load" (han.host:native-namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
          "--eval" "(assert (equal (list (han.os:getenv-default \"HAN_DOCS_OPTION\" :auto) (han.os:getenv-default \"HAN_DOCS_TAG\" :auto)) '(:auto \"\")))" "--eval" "(han.host:quit)")))
 ;; => 0
 ```

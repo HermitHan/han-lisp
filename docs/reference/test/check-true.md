@@ -30,4 +30,4 @@ A failed search produces nil and makes this assertion signal an error.
 ;; signals simple-error
 ```
 
-[`check-false`](check-false.md) · [`check-equal`](check-equal.md) · [Source](../../../test/core.lisp#L31) · [Index](../README.md)
+[`check-false`](check-false.md) · [`check-equal`](check-equal.md) · [Source](../../../test/core.lisp#L32) · [Index](../README.md)

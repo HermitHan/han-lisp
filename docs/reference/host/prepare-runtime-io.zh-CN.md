@@ -31,7 +31,7 @@
    (list #+(or ecl ccl) (first (han.host:argv t)) #-(or ecl ccl) (han.host:find-executable "sbcl")
          #+ecl "--norc" #+ccl "--no-init" #-(or ecl ccl) "--no-userinit"
          #+ecl "--nodebug" #+ccl "--batch" #-(or ecl ccl) "--non-interactive"
-         "--load" (namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
+         "--load" (han.host:native-namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
          "--eval" "(progn (han.host:prepare-runtime-io) (assert (equal (map 'list #'char-code (han.host:with-character-output-to-string (s) (write-char (code-char #x8BFB) s))) '(#x8BFB))))" "--eval" "(han.host:quit)")))
 ;; => 0
 ```

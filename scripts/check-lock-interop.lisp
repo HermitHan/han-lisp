@@ -20,7 +20,7 @@
                         ((string-equal implementation "ecl") '("-norc" "-shell"))
                         ((string-equal implementation "ccl") '("--no-init" "--batch" "--quiet" "--load"))
                         (t (error "Unknown lock probe peer implementation ~S." implementation)))))
-    (append (list program) options (list (namestring script)))))
+    (append (list program) options (list (uiop:native-namestring script)))))
 
 (defun check-parent-contention (command file ready)
   (let ((peer (uiop:launch-program command :output :interactive :error-output :interactive))
@@ -38,7 +38,9 @@
                        (progn (han.host:call-with-exclusive-file-lock file (constantly nil)
                                                                       :timeout 1/10)
                               nil)
-                     (simple-error (e) (search "Timed out" (princ-to-string e)))))
+                     (han.host:file-lock-timeout (e)
+                       (and (typep e 'simple-error)
+                            (eq :timeout (han.host:file-lock-error-operation e))))))
            (format t "~&PASS parent contended on lock held by peer=~A~%" (first command)))
       (when (uiop:process-alive-p peer) (uiop:terminate-process peer :urgent t))
       (uiop:wait-process peer))))
@@ -53,7 +55,7 @@
        (format out "(handler-case (han.host:call-with-exclusive-file-lock ~S
                      (lambda () (han.host:quit 2)) :timeout 1/10)
                      (simple-error (e) (han.host:quit
-                       (if (search \"Timed out\" (princ-to-string e)) 0 3))))" file))
+                       (if (typep e 'han.host:file-lock-timeout) 0 3))))" file))
       (:hold
        (format out "(han.host:call-with-exclusive-file-lock ~S (lambda ()
                       (with-open-file (out ~S :direction :output :if-exists :append)

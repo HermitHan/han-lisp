@@ -24,7 +24,7 @@ Prepare and configure I/O in a fresh Lisp process and check its exit code.
    (list #+(or ecl ccl) (first (han.host:argv t)) #-(or ecl ccl) (han.host:find-executable "sbcl")
          #+ecl "--norc" #+ccl "--no-init" #-(or ecl ccl) "--no-userinit"
          #+ecl "--nodebug" #+ccl "--batch" #-(or ecl ccl) "--non-interactive"
-         "--load" (namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
+         "--load" (han.host:native-namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
          "--eval" "(progn (han.host:prepare-runtime-io) (assert (han.host:configure-runtime-io)))"
          "--eval" "(han.host:quit)")))
 ;; => 0
@@ -43,7 +43,7 @@ Write U+8BFB (读) to the child’s stderr, redirect it to a fresh file and read
                              #-(or ecl ccl) (han.host:find-executable "sbcl")
                              #+ecl "--norc" #+ccl "--no-init" #-(or ecl ccl) "--no-userinit"
                              #+ecl "--nodebug" #+ccl "--batch" #-(or ecl ccl) "--non-interactive"
-                             "--load" (namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
+                             "--load" (han.host:native-namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
                              "--eval" "(progn (han.host:configure-runtime-io) (format *error-output* \"~&han-probe=~C~%\" (code-char #x8BFB)) (finish-output *error-output*))"
                              "--eval" "(han.host:quit)")
                        :error-output file))))

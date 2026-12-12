@@ -12,7 +12,7 @@
 
 ## Description
 
-Return the byte count of the archive comment recorded at the end of the ZIP file. The result ranges from 0 through 65,535. Han does not decode the comment or count individual member comments. The handle must be open. A closed handle signals `zip-error`.
+Return the byte count of the archive comment recorded at the end of the ZIP file. The result ranges from 0 through 65,535. Han does not decode the comment or count individual member comments. The handle must be open. A closed handle signals [`zip-state-error`](zip-state-error.md).
 
 ## Examples
 

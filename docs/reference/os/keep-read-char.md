@@ -12,7 +12,7 @@
 
 ## Description
 
-Reads characters in input order, including whitespace and newlines. A `nil` limit reads to EOF. A numeric limit permits another read while the number collected is less than that limit. A function limit receives the reverse-order accumulator before each read, initially `nil`. The remainder stays in the caller's stream.
+Reads characters in input order, including whitespace and newlines. A `nil` limit reads to EOF. A real limit permits another read while the number collected is less than that limit. A function limit receives the reverse-order accumulator before each read, initially `nil`. The remainder stays in the caller's stream. A zero or negative limit leaves the stream untouched. A limit of `1.5` permits up to two items.
 
 ## Examples
 

@@ -33,4 +33,4 @@ Route the help to a caller-owned stream and compare the captured text with the r
 ;; => T
 ```
 
-[`version`](version.md) · [Source](../../../json/package.lisp#L60) · [Index](../README.md)
+[`version`](version.md) · [Source](../../../json/package.lisp#L64) · [Index](../README.md)

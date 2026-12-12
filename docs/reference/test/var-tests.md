@@ -12,7 +12,7 @@ han.test:*tests* → current registry
 
 ## Description
 
-Holds the list of test cases registered in the current dynamic binding. `deftest` adds or replaces entries and the runners consult this registry. Bind it to `nil` with `let` to create a temporary suite. Leaving the binding restores the previous registry.
+Holds the list of test cases registered in the current dynamic binding. `deftest` adds or replaces entries and the runners consult this registry. Bind it to `nil` with `let` to create a temporary suite. Leaving the binding restores the previous registry. Loading the runtime again preserves the current registry. After an explicit reset, load `load-han.dev.lisp` to register the Han suite again.
 
 ## Examples
 

@@ -15,6 +15,10 @@
 
 Return the parsed default before reference evaluation. Literal defaults are strings, a reference is a `(:query name)` form, and text with embedded references is a `(:concat ...)` form. `get-arg` resolves these forms on lookup.
 
+When merging declarations, literal text compares case-sensitively, query names compare like keys, and the parts of a concatenation must match in order. Binding never replaces the stored expression with its resolved value.
+
+When declarations merge, the first default expression retains its spelling. [`bind-args`](bind-args.md) checks any merged reference spellings against the supplied built-in table.
+
 ## Examples
 
 Inspect a default before resolving an interpolated name.

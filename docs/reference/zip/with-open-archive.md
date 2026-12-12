@@ -12,7 +12,9 @@
 
 ## Description
 
-Open `path` with the keyword arguments accepted by `open-archive`. Bind `archive` for the body and close it on both normal and nonlocal exit. A normal return preserves all values of the last form. Each example uses a file in the Han checkout.
+Open `path` with the keyword arguments accepted by `open-archive`. Bind `archive` for the body and close it on both normal and nonlocal exit. A normal return preserves all values of the last form. Each example uses a file in the Han checkout. Use [`zip-limit-kind`](zip-limit-kind.md) to identify the limit that was exceeded.
+
+The archive path is a CL pathname designator. A string can contain CL escapes or wildcards. For an OS filename, use a physical pathname that preserves the file identity. If that is impossible, stage a copy under a representable name before opening. Member names are strings inside the archive and do not use pathname syntax.
 
 ## Examples
 

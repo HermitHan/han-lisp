@@ -16,6 +16,8 @@
 
 已命名的物理文件可用 `:unspecific` 表示没有扩展名。如果宿主无法直接表示这个 pathname，Han 仅以空 type 分量重试，保留其余分量。仍无法表示时触发 `file-error`，其 `file-error-pathname` 是经过 `->pathname` 处理的路径。转换不要求文件存在。
 
+要把物理 pathname 交给操作系统，请用 [`han.host:native-namestring`](../host/native-namestring.zh-CN.md)。CL 的字符串表示可能含额外转义字符，例如 SBCL 在方括号前加入的反斜线。
+
 ## 示例
 
 将拼好的 pathname 转成可显示的路径字符串。

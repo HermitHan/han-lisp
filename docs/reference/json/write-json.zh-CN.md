@@ -12,7 +12,7 @@
 
 ## 说明
 
-把 JSON 写入调用方提供的字符输出流，返回原来的 Lisp 值。流由调用方管理。带缩进的输出末尾有换行，`:indent nil` 写出紧凑文本。如果遇到不支持的嵌套值，会触发 `json-error`，此前的部分文本可能已经写入。
+把 JSON 写入调用方提供的字符输出流，返回原来的 Lisp 值。流由调用方管理。带缩进的输出末尾有换行，`:indent nil` 写出紧凑文本。如果遇到不支持的嵌套值，会触发 `json-error`，此前的部分文本可能已经写入。若对象含有非字符串键，会触发 `json-error`。
 
 ## 示例
 
@@ -36,4 +36,4 @@
 ;; => ("true" "null")
 ```
 
-[`encode-json`](encode-json.zh-CN.md) · [`write-json-file`](write-json-file.zh-CN.md) · [源码](../../../json/core.lisp#L488) · [索引](../README.zh-CN.md)
+[`encode-json`](encode-json.zh-CN.md) · [`write-json-file`](write-json-file.zh-CN.md) · [源码](../../../json/core.lisp#L501) · [索引](../README.zh-CN.md)

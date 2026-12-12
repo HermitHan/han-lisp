@@ -33,4 +33,4 @@
 ;; => T
 ```
 
-[`version`](version.zh-CN.md) · [源码](../../../json/package.lisp#L60) · [索引](../README.zh-CN.md)
+[`version`](version.zh-CN.md) · [源码](../../../json/package.lisp#L64) · [索引](../README.zh-CN.md)

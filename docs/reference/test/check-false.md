@@ -30,4 +30,4 @@ Common Lisp treats zero as true, including when it is the index of a match.
 ;; signals simple-error
 ```
 
-[`check-true`](check-true.md) · [`check-equal`](check-equal.md) · [Source](../../../test/core.lisp#L37) · [Index](../README.md)
+[`check-true`](check-true.md) · [`check-equal`](check-equal.md) · [Source](../../../test/core.lisp#L38) · [Index](../README.md)

@@ -12,7 +12,7 @@
 
 ## Description
 
-Look up an exact, case-sensitive member name in the open archive. Supply a string with forward slashes for nested names. A missing member returns `nil`. No payload is decoded. A non-string name signals `type-error`.
+Look up an exact, case-sensitive member name in the open archive. Supply a string with forward slashes for nested names. A missing member returns `nil`. No payload is decoded. A non-string name signals `type-error`. Calling this on a closed archive signals [`zip-state-error`](zip-state-error.md).
 
 ## Examples
 

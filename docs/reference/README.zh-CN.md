@@ -12,7 +12,7 @@
 
 [`get-json`](json/get-json.zh-CN.md) 演示如何区分假值和缺失字段，[`get-arg`](args/get-arg.zh-CN.md) 演示如何识别选项冲突。读取压缩数据时，[`read-entry`](zip/read-entry.zh-CN.md) 返回单个成员的字节，[`verify-archive`](zip/verify-archive.zh-CN.md) 逐项核验整个 ZIP。执行全部示例的方法见[开发者手册](../developer/workflow.zh-CN.md#验证符号参考)。
 
-[`han.args`](#args) · [`han.deflate`](#deflate) · [`han.digest`](#digest) · [`han.host`](#host) · [`han.json`](#json) · [`han.os`](#os) · [`han.path`](#path) · [`han.source`](#source) · [`han.test`](#test) · [`han.zip`](#zip)
+[`han.args`](#args) · [`han.deflate`](#deflate) · [`han.digest`](#digest) · [`han.host`](#host) · [`han.json`](#json) · [`han.os`](#os) · [`han.path`](#path) · [`han.process`](#process) · [`han.source`](#source) · [`han.test`](#test) · [`han.zip`](#zip)
 
 ## Args
 
@@ -60,13 +60,20 @@
 
 | 用途 | 符号 |
 | --- | --- |
-| 宿主环境 | [`argv`](host/argv.zh-CN.md) · [`getenv`](host/getenv.zh-CN.md) · [`cwd`](host/cwd.zh-CN.md) · [`current-process-id`](host/current-process-id.zh-CN.md) · [`quit`](host/quit.zh-CN.md) · [`*supported-implementations*`](host/var-supported-implementations.zh-CN.md) · [`unsupported-host-function`](host/unsupported-host-function.zh-CN.md) |
+| 宿主环境 | [`argv`](host/argv.zh-CN.md) · [`getenv`](host/getenv.zh-CN.md) · [`cwd`](host/cwd.zh-CN.md) · [`current-process-id`](host/current-process-id.zh-CN.md) · [`quit`](host/quit.zh-CN.md) · [`with-cli-error-boundary`](host/with-cli-error-boundary.zh-CN.md) · [`*supported-implementations*`](host/var-supported-implementations.zh-CN.md) · [`unsupported-host-function`](host/unsupported-host-function.zh-CN.md) |
 | 宿主约定 | [`working-directory-pathname`](host/working-directory-pathname.zh-CN.md) · [`current-user`](host/current-user.zh-CN.md) · [`home-directory`](host/home-directory.zh-CN.md) · [`find-executable`](host/find-executable.zh-CN.md) · [`shell-command-argv`](host/shell-command-argv.zh-CN.md) |
-| 文本与路径组件 | [`unicode-scalar-char`](host/unicode-scalar-char.zh-CN.md) · [`char-unicode-scalar`](host/char-unicode-scalar.zh-CN.md) · [`with-open-utf8-file`](host/with-open-utf8-file.zh-CN.md) · [`pathname-directory-list`](host/pathname-directory-list.zh-CN.md) |
-| 终端与字符 | [`standard-input-terminal-p`](host/standard-input-terminal-p.zh-CN.md) · [`standard-error-terminal-p`](host/standard-error-terminal-p.zh-CN.md) · [`prepare-runtime-io`](host/prepare-runtime-io.zh-CN.md) · [`configure-runtime-io`](host/configure-runtime-io.zh-CN.md) · [`with-character-output-to-string`](host/with-character-output-to-string.zh-CN.md) · [`escape-sh-token`](host/escape-sh-token.zh-CN.md) |
+| 文本与路径组件 | [`unicode-scalar-char`](host/unicode-scalar-char.zh-CN.md) · [`char-unicode-scalar`](host/char-unicode-scalar.zh-CN.md) · [`with-open-utf8-file`](host/with-open-utf8-file.zh-CN.md) · [`native-namestring`](host/native-namestring.zh-CN.md) · [`pathname-directory-list`](host/pathname-directory-list.zh-CN.md) |
+| 终端与字符 | [`standard-input-terminal-p`](host/standard-input-terminal-p.zh-CN.md) · [`standard-output-terminal-p`](host/standard-output-terminal-p.zh-CN.md) · [`standard-error-terminal-p`](host/standard-error-terminal-p.zh-CN.md) · [`prepare-runtime-io`](host/prepare-runtime-io.zh-CN.md) · [`configure-runtime-io`](host/configure-runtime-io.zh-CN.md) · [`with-character-output-to-string`](host/with-character-output-to-string.zh-CN.md) · [`escape-sh-token`](host/escape-sh-token.zh-CN.md) |
+| 受控子进程 | [`start-child`](host/start-child.zh-CN.md) · [`read-child-events`](host/read-child-events.zh-CN.md) · [`child-status`](host/child-status.zh-CN.md) · [`terminate-child`](host/terminate-child.zh-CN.md) · [`close-child`](host/close-child.zh-CN.md) · [`reap-pending-children`](host/reap-pending-children.zh-CN.md) |
+| 子进程操作错误 | [`child-process-error`](host/child-process-error.zh-CN.md) · [`child-error-operation`](host/child-error-operation.zh-CN.md) · [`child-error-errno`](host/child-error-errno.zh-CN.md) · [`child-error-token`](host/child-error-token.zh-CN.md) |
 | 进程控制 | [`run-program`](host/run-program.zh-CN.md) · [`run-program-sync`](host/run-program-sync.zh-CN.md) · [`process-status`](host/process-status.zh-CN.md) · [`process-exit-code`](host/process-exit-code.zh-CN.md) · [`process-wait`](host/process-wait.zh-CN.md) · [`process-close`](host/process-close.zh-CN.md) |
 | 进程句柄 | [`host-process`](host/host-process.zh-CN.md) · [`make-host-process`](host/make-host-process.zh-CN.md) · [`host-process-backend`](host/host-process-backend.zh-CN.md) · [`host-process-native-handle`](host/host-process-native-handle.zh-CN.md) · [`host-process-pid`](host/host-process-pid.zh-CN.md) · [`host-process-input-stream`](host/host-process-input-stream.zh-CN.md) · [`host-process-output-stream`](host/host-process-output-stream.zh-CN.md) · [`host-process-error-stream`](host/host-process-error-stream.zh-CN.md) |
-| 文件与锁 | [`append-utf8-line`](host/append-utf8-line.zh-CN.md) · [`atomic-replace-file`](host/atomic-replace-file.zh-CN.md) · [`call-with-exclusive-file-lock`](host/call-with-exclusive-file-lock.zh-CN.md) · [`temporary-directory`](host/temporary-directory.zh-CN.md) · [`file-exists-p`](host/file-exists-p.zh-CN.md) · [`directory-exists-p`](host/directory-exists-p.zh-CN.md) · [`directory-files`](host/directory-files.zh-CN.md) · [`subdirectories`](host/subdirectories.zh-CN.md) · [`copy-file`](host/copy-file.zh-CN.md) · [`delete-directory-tree`](host/delete-directory-tree.zh-CN.md) |
+| 用户、计时与随机源 | [`user-id`](host/user-id.zh-CN.md) · [`monotonic-time`](host/monotonic-time.zh-CN.md) · [`secure-random-bytes`](host/secure-random-bytes.zh-CN.md) |
+| 文件属性与读取 | [`file-info`](host/file-info.zh-CN.md) · [`read-regular-file-octets`](host/read-regular-file-octets.zh-CN.md) |
+| 创建与发布 | [`make-private-directory`](host/make-private-directory.zh-CN.md) · [`create-directory`](host/create-directory.zh-CN.md) · [`write-file-octets-exclusive`](host/write-file-octets-exclusive.zh-CN.md) · [`write-file-octets-atomically`](host/write-file-octets-atomically.zh-CN.md) · [`set-file-permissions`](host/set-file-permissions.zh-CN.md) |
+| 文件操作错误 | [`file-operation-error`](host/file-operation-error.zh-CN.md) · [`file-operation-error-operation`](host/file-operation-error-operation.zh-CN.md) · [`file-operation-error-errno`](host/file-operation-error-errno.zh-CN.md) |
+| 文件与锁 | [`append-utf8-line`](host/append-utf8-line.zh-CN.md) · [`atomic-replace-file`](host/atomic-replace-file.zh-CN.md) · [`call-with-exclusive-file-lock`](host/call-with-exclusive-file-lock.zh-CN.md) · [`delete-directory-tree-checked`](host/delete-directory-tree-checked.zh-CN.md) · [`temporary-directory`](host/temporary-directory.zh-CN.md) · [`file-exists-p`](host/file-exists-p.zh-CN.md) · [`directory-exists-p`](host/directory-exists-p.zh-CN.md) · [`directory-files`](host/directory-files.zh-CN.md) · [`subdirectories`](host/subdirectories.zh-CN.md) · [`copy-file`](host/copy-file.zh-CN.md) · [`delete-directory-tree`](host/delete-directory-tree.zh-CN.md) |
+| 文件锁与替换错误 | [`file-lock-error`](host/file-lock-error.zh-CN.md) · [`file-lock-timeout`](host/file-lock-timeout.zh-CN.md) · [`file-lock-error-path`](host/file-lock-error-path.zh-CN.md) · [`file-lock-error-operation`](host/file-lock-error-operation.zh-CN.md) · [`file-lock-error-errno`](host/file-lock-error-errno.zh-CN.md) · [`atomic-replacement-error`](host/atomic-replacement-error.zh-CN.md) · [`atomic-replacement-error-reason`](host/atomic-replacement-error-reason.zh-CN.md) |
 | 包信息 | [`help`](host/help.zh-CN.md) · [`version`](host/version.zh-CN.md) |
 
 ## Json
@@ -75,7 +82,7 @@
 
 | 用途 | 符号 |
 | --- | --- |
-| 读取与查询 | [`parse-json`](json/parse-json.zh-CN.md) · [`parse-json-file`](json/parse-json-file.zh-CN.md) · [`read-json-file`](json/read-json-file.zh-CN.md) · [`get-json`](json/get-json.zh-CN.md) · [`json-keys`](json/json-keys.zh-CN.md) · [`json-object-p`](json/json-object-p.zh-CN.md) · [`json-array-p`](json/json-array-p.zh-CN.md) · [`json-null-p`](json/json-null-p.zh-CN.md) · [`json-error`](json/json-error.zh-CN.md) |
+| 读取与查询 | [`parse-json`](json/parse-json.zh-CN.md) · [`parse-json-unique-keys`](json/parse-json-unique-keys.zh-CN.md) · [`parse-json-file`](json/parse-json-file.zh-CN.md) · [`read-json-file`](json/read-json-file.zh-CN.md) · [`get-json`](json/get-json.zh-CN.md) · [`json-keys`](json/json-keys.zh-CN.md) · [`json-object-p`](json/json-object-p.zh-CN.md) · [`json-array-p`](json/json-array-p.zh-CN.md) · [`json-null-p`](json/json-null-p.zh-CN.md) · [`json-error`](json/json-error.zh-CN.md) |
 | 构造与写出 | [`make-json-object`](json/make-json-object.zh-CN.md) · [`json-object`](json/json-object.zh-CN.md) · [`json-array`](json/json-array.zh-CN.md) · [`set-json`](json/set-json.zh-CN.md) · [`encode-json`](json/encode-json.zh-CN.md) · [`write-json`](json/write-json.zh-CN.md) · [`write-json-file`](json/write-json-file.zh-CN.md) |
 | 包信息 | [`help`](json/help.zh-CN.md) · [`version`](json/version.zh-CN.md) |
 
@@ -97,8 +104,21 @@
 | 用途 | 符号 |
 | --- | --- |
 | 路径分量 | [`->pathname`](path/to-pathname.zh-CN.md) · [`->namestring`](path/to-namestring.zh-CN.md) · [`directory-pathname-p`](path/directory-pathname-p.zh-CN.md) · [`directory-pathname`](path/directory-pathname.zh-CN.md) · [`parent-directory-pathname`](path/parent-directory-pathname.zh-CN.md) · [`join-path`](path/join-path.zh-CN.md) · [`absolute-pathname-p`](path/absolute-pathname-p.zh-CN.md) · [`absolute-pathname`](path/absolute-pathname.zh-CN.md) · [`relative-path`](path/relative-path.zh-CN.md) |
-| 文件系统 | [`file-exists-p`](path/file-exists-p.zh-CN.md) · [`directory-exists-p`](path/directory-exists-p.zh-CN.md) · [`directory-files`](path/directory-files.zh-CN.md) · [`subdirectories`](path/subdirectories.zh-CN.md) · [`copy-file`](path/copy-file.zh-CN.md) · [`delete-directory-tree`](path/delete-directory-tree.zh-CN.md) · [`temporary-directory`](path/temporary-directory.zh-CN.md) |
+| 文件系统 | [`file-exists-p`](path/file-exists-p.zh-CN.md) · [`directory-exists-p`](path/directory-exists-p.zh-CN.md) · [`directory-files`](path/directory-files.zh-CN.md) · [`subdirectories`](path/subdirectories.zh-CN.md) · [`copy-file`](path/copy-file.zh-CN.md) · [`delete-directory-tree`](path/delete-directory-tree.zh-CN.md) · [`delete-directory-tree-checked`](path/delete-directory-tree-checked.zh-CN.md) · [`temporary-directory`](path/temporary-directory.zh-CN.md) |
 | 包信息 | [`help`](path/help.zh-CN.md) · [`version`](path/version.zh-CN.md) |
+
+## Process
+
+[包用法](../user/process.zh-CN.md)
+
+| 用途 | 符号 |
+| --- | --- |
+| 运行程序 | [`run-program-supervised`](process/run-program-supervised.zh-CN.md) · [`start-background-program`](process/start-background-program.zh-CN.md) |
+| 程序结束与原因 | [`result`](process/result.zh-CN.md) · [`result-state`](process/result-state.zh-CN.md) · [`result-code`](process/result-code.zh-CN.md) · [`result-signal`](process/result-signal.zh-CN.md) · [`result-reason`](process/result-reason.zh-CN.md) · [`result-limit`](process/result-limit.zh-CN.md) |
+| 输出字节与完整性 | [`result-stdout`](process/result-stdout.zh-CN.md) · [`result-stdout-status`](process/result-stdout-status.zh-CN.md) · [`result-stderr`](process/result-stderr.zh-CN.md) · [`result-stderr-status`](process/result-stderr-status.zh-CN.md) |
+| 进程回收与资源清理 | [`result-reaped-p`](process/result-reaped-p.zh-CN.md) · [`result-cleanup-error`](process/result-cleanup-error.zh-CN.md) · [`result-close-error`](process/result-close-error.zh-CN.md) |
+| 监管错误 | [`supervision-error`](process/supervision-error.zh-CN.md) · [`supervision-error-result`](process/supervision-error-result.zh-CN.md) · [`supervision-error-cause`](process/supervision-error-cause.zh-CN.md) |
+| 包信息 | [`help`](process/help.zh-CN.md) · [`version`](process/version.zh-CN.md) |
 
 ## Source
 
@@ -130,5 +150,5 @@
 | 打开与关闭 | [`with-open-archive`](zip/with-open-archive.zh-CN.md) · [`open-archive`](zip/open-archive.zh-CN.md) · [`close-archive`](zip/close-archive.zh-CN.md) |
 | 目录与元数据 | [`archive-comment-length`](zip/archive-comment-length.zh-CN.md) · [`list-entries`](zip/list-entries.zh-CN.md) · [`find-entry`](zip/find-entry.zh-CN.md) · [`entry-name`](zip/entry-name.zh-CN.md) · [`entry-method`](zip/entry-method.zh-CN.md) · [`entry-compressed-size`](zip/entry-compressed-size.zh-CN.md) · [`entry-size`](zip/entry-size.zh-CN.md) · [`entry-crc32`](zip/entry-crc32.zh-CN.md) · [`entry-external-attributes`](zip/entry-external-attributes.zh-CN.md) |
 | 读取与校验 | [`read-entry`](zip/read-entry.zh-CN.md) · [`map-entry-chunks`](zip/map-entry-chunks.zh-CN.md) · [`verify-archive`](zip/verify-archive.zh-CN.md) |
-| 错误条件 | [`zip-error`](zip/zip-error.zh-CN.md) · [`zip-format-error`](zip/zip-format-error.zh-CN.md) · [`zip-integrity-error`](zip/zip-integrity-error.zh-CN.md) · [`zip-limit-error`](zip/zip-limit-error.zh-CN.md) · [`unsupported-zip-feature`](zip/unsupported-zip-feature.zh-CN.md) |
+| 错误条件 | [`zip-error`](zip/zip-error.zh-CN.md) · [`zip-entry-not-found`](zip/zip-entry-not-found.zh-CN.md) · [`zip-state-error`](zip/zip-state-error.zh-CN.md) · [`zip-state-error-reason`](zip/zip-state-error-reason.zh-CN.md) · [`zip-format-error`](zip/zip-format-error.zh-CN.md) · [`zip-integrity-error`](zip/zip-integrity-error.zh-CN.md) · [`zip-limit-error`](zip/zip-limit-error.zh-CN.md) · [`zip-limit-kind`](zip/zip-limit-kind.zh-CN.md) · [`zip-limit-value`](zip/zip-limit-value.zh-CN.md) · [`zip-limit-maximum`](zip/zip-limit-maximum.zh-CN.md) · [`unsupported-zip-feature`](zip/unsupported-zip-feature.zh-CN.md) |
 | 包信息 | [`help`](zip/help.zh-CN.md) · [`version`](zip/version.zh-CN.md) |

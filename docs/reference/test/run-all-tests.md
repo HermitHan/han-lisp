@@ -45,4 +45,4 @@ A newly isolated suite with no tests has neither passes nor failures.
 ;; => values (0 0)
 ```
 
-[`run-test`](run-test.md) · [`*tests*`](var-tests.md) · [Source](../../../test/core.lisp#L69) · [Index](../README.md)
+[`run-test`](run-test.md) · [`*tests*`](var-tests.md) · [Source](../../../test/core.lisp#L70) · [Index](../README.md)

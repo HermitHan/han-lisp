@@ -12,7 +12,9 @@
 
 ## Description
 
-Returns a directory pathname chosen from the environment in order: `TMPDIR`, `TEMP`, `TMP`, then `/tmp/`. The caller chooses a fresh child name for each temporary file. This function does not create a directory.
+Uses the first nonempty value of `TMPDIR`, `TEMP` or `TMP` as a literal Unix directory, falling back to `/tmp/` if none is set to a nonempty value. Returns a directory pathname with or without a trailing slash in the input. Han does not create the directory, check access or reserve a unique name.
+
+If the selected path produces a wild or logical pathname, Han signals `file-error`. ECL 26.5.5 treats `\`, `*` and `?` in directory names as wild.
 
 ## Examples
 

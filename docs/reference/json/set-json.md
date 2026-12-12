@@ -41,4 +41,4 @@ Assigning a named field requires an object.
 ;; signals han.json:json-error
 ```
 
-[`get-json`](get-json.md) · [`make-json-object`](make-json-object.md) · [Source](../../../json/core.lisp#L63) · [Index](../README.md)
+[`get-json`](get-json.md) · [`make-json-object`](make-json-object.md) · [Source](../../../json/core.lisp#L65) · [Index](../README.md)

@@ -14,6 +14,8 @@
 
 Construct and return a fresh `args-spec` with the supplied keyword fields. Omitted fields default to `nil`. Provide an `equalp` hash table keyed by argument name for use with the binder. `parse-args-spec` also checks entry collisions and position numbering.
 
+A manually supplied table carries no declaration order. For missing required arguments Han lists positions in numeric order first and then names in `string<` order. To use the order in your source, build the specification with `parse-args-spec` instead.
+
 ## Examples
 
 Name a command and supply an empty declaration table.

@@ -36,7 +36,7 @@
        (let* ((gate (merge-pathnames "release" root))
               (script "i=0; while [ ! -f \"$1\" ] && [ \"$i\" -lt 200 ]; do i=$((i+1)); sleep .05; done")
               (worker (han.host:run-program "/bin/sh"
-                        :arguments (list "-c" script "waiter" (namestring gate)))))
+                        :arguments (list "-c" script "waiter" (han.host:native-namestring gate)))))
          (unwind-protect
               (let ((before (han.host:process-status worker)))
                 (han.host:append-utf8-line gate "")

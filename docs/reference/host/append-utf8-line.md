@@ -14,6 +14,8 @@
 
 Appends the string `line` encoded as UTF-8, followed by one newline. An existing newline is retained. Creates missing parent directories and the file, then returns its pathname. OS strings are treated as literal filenames. An open or write failure signals an error. For multi-process transactions, use a shared lock.
 
+The native open and lock operations share the spelling from [`native-namestring`](native-namestring.md). A concrete returned pathname may be passed back for the next append. If the implementation treats the returned pathname as wild (for example, a literal `*` on ECL), keep using the original string. Relative names are opened from the OS working directory.
+
 ## Examples
 
 Append a Chinese line and an English line, then read them back in order.

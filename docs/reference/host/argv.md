@@ -37,7 +37,7 @@ Pass two arguments to a script, preserving the space, Han character and emoji in
                       #+ecl "--norc" #+ecl "--shell"
                       #+ccl "--no-init" #+ccl "--batch" #+ccl "--load"
                       #-(or ecl ccl) "--script"
-                      (namestring script) #+(or ecl ccl) "--" "two words 汉😀" "-x"))))
+                      (han.host:native-namestring script) #+(or ecl ccl) "--" "two words 汉😀" "-x"))))
 ;; => 0
 ```
 

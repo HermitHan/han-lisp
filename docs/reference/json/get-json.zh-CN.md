@@ -47,4 +47,4 @@
 ;; signals han.json:json-error
 ```
 
-[`set-json`](set-json.zh-CN.md) · [`json-null-p`](json-null-p.zh-CN.md) · [源码](../../../json/core.lisp#L49) · [索引](../README.zh-CN.md)
+[`set-json`](set-json.zh-CN.md) · [`json-null-p`](json-null-p.zh-CN.md) · [源码](../../../json/core.lisp#L51) · [索引](../README.zh-CN.md)

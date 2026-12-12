@@ -14,6 +14,10 @@
 
 Look up a string declaration or name, an `arg-spec`, or an integer position. Built-in bindings take precedence. An unknown key yields `nil, nil`. A stored argument normally yields its value and status. A default containing just a reference forwards the target's values, while concatenating text produces a string with status `:default`. Recursive lookup uses `history` to detect cycles and signals an error on a cycle. Applications can omit it.
 
+An integer is already a key. Its interpretation is independent of `*print-base*` and `*print-radix*`. A reference to a declared but missing argument returns `nil, :missing`. A reference to an unknown key returns `nil, nil`. A concatenation skips missing parts, so an omitted `x` in `q=@x.txt` leaves the string `".txt"`.
+
+Built-in lookup follows the supplied hash table’s key test. For case-insensitive names use an `equalp` table. [`bind-args`](bind-args.md) checks for ambiguous built-ins when declarations merge.
+
 ## Examples
 
 Follow a reference to user input and look up an unknown key.
@@ -86,6 +90,20 @@ Detect cyclic references at lookup time.
 
 (han.args:get-arg "left" *example-cyclic-result*)
 ;; signals simple-error
+```
+
+Query the tenth positional argument while printing integers in hexadecimal.
+
+```lisp
+(let* ((specs (han.args:parse-args-spec
+               (loop for i from 1 to 10 collect
+                     (han.args:parse-arg-spec (format nil "$~D" i)))))
+       (input (han.args:parse-args-input '("demo" "a" "b" "c" "d" "e"
+                                           "f" "g" "h" "i" "j")))
+       (result (han.args:bind-args specs input))
+       (*print-base* 16))
+  (han.args:get-arg 10 result))
+;; => values ("j" :input)
 ```
 
 [`han.args:bind-args`](bind-args.md) · [`han.args:arg-binding-status`](arg-binding-status.md) · [Source](../../../args/query.lisp) · [Index](../README.md)

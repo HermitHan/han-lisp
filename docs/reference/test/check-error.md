@@ -48,4 +48,4 @@ A normal return fails even a broad assertion that expects any error.
 ;; signals simple-error
 ```
 
-[`check-true`](check-true.md) · [`run-test`](run-test.md) · [Source](../../../test/core.lisp#L50) · [Index](../README.md)
+[`check-true`](check-true.md) · [`run-test`](run-test.md) · [Source](../../../test/core.lisp#L51) · [Index](../README.md)

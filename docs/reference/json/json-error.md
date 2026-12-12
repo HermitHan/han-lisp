@@ -12,7 +12,7 @@ han.json:json-error  <:  error
 
 ## Description
 
-Handle this condition when parsing malformed JSON, constructing an object from an invalid pair or encoding a Lisp value that Han cannot represent. The condition prints a diagnostic message. File errors and floating-point arithmetic conditions are separate from `json-error`.
+Handle this condition when parsing malformed JSON, constructing an object from an invalid pair or encoding a Lisp value that Han cannot represent. The condition prints a diagnostic message. File errors and floating-point arithmetic conditions are separate from `json-error`. For a repeated key, [`parse-json-unique-keys`](parse-json-unique-keys.md) reports its name and position.
 
 ## Examples
 

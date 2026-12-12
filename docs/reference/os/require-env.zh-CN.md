@@ -38,7 +38,7 @@
    (list "/usr/bin/env" "-u" "HAN_DOCS_DATASET" #+(or ecl ccl) (first (han.host:argv t)) #-(or ecl ccl) (han.host:find-executable "sbcl")
          #+ecl "--norc" #+ccl "--no-init" #-(or ecl ccl) "--no-userinit"
          #+ecl "--nodebug" #+ccl "--batch" #-(or ecl ccl) "--non-interactive"
-         "--load" (namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
+         "--load" (han.host:native-namestring (asdf:system-relative-pathname "han" "load-han.lisp"))
          "--eval" "(handler-case (progn (han.os:require-env \"HAN_DOCS_DATASET\") (han.host:quit 0)) (error () (han.host:quit 64)))" "--eval" "(han.host:quit)")))
 ;; => 64
 ```

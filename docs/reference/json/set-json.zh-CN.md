@@ -41,4 +41,4 @@
 ;; signals han.json:json-error
 ```
 
-[`get-json`](get-json.zh-CN.md) · [`make-json-object`](make-json-object.zh-CN.md) · [源码](../../../json/core.lisp#L63) · [索引](../README.zh-CN.md)
+[`get-json`](get-json.zh-CN.md) · [`make-json-object`](make-json-object.zh-CN.md) · [源码](../../../json/core.lisp#L65) · [索引](../README.zh-CN.md)

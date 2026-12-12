@@ -16,6 +16,8 @@ Converts a string or pathname using `->pathname`, then returns its namestring. S
 
 A named physical file may have an explicit `:unspecific` type for an absent extension. If the host cannot spell that pathname directly, Han retries with a missing type and the same remaining components. If there is still no spelling, it signals a `file-error` whose `file-error-pathname` is the pathname returned by `->pathname`. The file need not exist.
 
+For a physical pathname passed to an OS operation, use [`han.host:native-namestring`](../host/native-namestring.md). A CL namestring may include extra escape characters, for example before a bracket in SBCL.
+
 ## Examples
 
 Convert a joined pathname into a string for display.

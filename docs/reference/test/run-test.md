@@ -43,4 +43,4 @@ An unknown test name signals an error before the runner can invoke a test body.
 ;; signals simple-error
 ```
 
-[`deftest`](deftest.md) · [`run-all-tests`](run-all-tests.md) · [Source](../../../test/core.lisp#L58) · [Index](../README.md)
+[`deftest`](deftest.md) · [`run-all-tests`](run-all-tests.md) · [Source](../../../test/core.lisp#L59) · [Index](../README.md)

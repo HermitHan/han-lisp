@@ -16,6 +16,8 @@ Accepts the same character stream or UTF-8 filename as `load-lines`. Joins the r
 
 To check the original file bytes including line endings, call [`han.digest:sha256-file`](../digest/sha256-file.md) directly.
 
+File arguments follow Common Lisp `open` rules. A string is a CL namestring and may contain escape or wildcard syntax. Use a concrete pathname that identifies the intended file.
+
 ## Examples
 
 Read two lines as one string and check which newline is retained.

@@ -4,6 +4,8 @@
 
 Open a local file once, inspect its directory and decode only the members you need. For a full integrity check, visit all members without extracting them to disk. The examples use [small files in the Han checkout](../../zip/fixtures/README.md). Load `han` first. In your application, supply the path to your own ZIP instead.
 
+The archive path is a CL pathname designator. A string can contain CL escapes or wildcards. For an OS filename, use a physical pathname that preserves the file identity. If that is impossible, stage a copy under a representable name before opening. Member names are strings inside the archive and do not use pathname syntax.
+
 ## Inspect the directory and read one member
 
 `with-open-archive` opens a seekable binary file and closes it on normal or exceptional exit. Han checks the central directory against the local headers, verifies ranges and indexes the member names. No member needs to be decompressed to list its metadata.
@@ -19,7 +21,7 @@ Open a local file once, inspect its directory and decode only the members you ne
 ;; => (("note.txt" 0 3 3) ("data/repeat.bin" 8 7 30) ("空.txt" 0 0 0))
 ```
 
-The columns are name, compression method, compressed bytes and original bytes. Method 0 stores bytes directly. Method 8 uses [raw DEFLATE](deflate.md). To read a particular entry, use its exact name. A missing optional entry gives `nil` from `find-entry`. Calling `read-entry` with a missing name signals `zip-error`.
+The columns are name, compression method, compressed bytes and original bytes. Method 0 stores bytes directly. Method 8 uses [raw DEFLATE](deflate.md). To read a particular entry, use its exact name. A missing optional entry gives `nil` from `find-entry`. Calling `read-entry` with a missing name signals [`zip-entry-not-found`](../reference/zip/zip-entry-not-found.md).
 
 ```lisp
 (let ((path (asdf:system-relative-pathname "han" "zip/fixtures/example.zip")))
@@ -77,6 +79,20 @@ Both opening interfaces accept the same nonnegative integer limits. Each maximum
 | `:max-entry-size` | 134,217,728 | Decoded bytes in one member |
 | `:max-total-size` | 2,147,483,648 | Sum of decoded member sizes |
 
+Use the condition readers to identify the option and compare the observed amount with the configured maximum. The sample has a 30-byte member. A 29-byte limit rejects it during opening.
+
+```lisp
+(let ((path (asdf:system-relative-pathname "han" "zip/fixtures/example.zip")))
+  (handler-case
+      (han.zip:with-open-archive (archive path :max-entry-size 29)
+        (han.zip:list-entries archive))
+    (han.zip:zip-limit-error (e)
+      (list (han.zip:zip-limit-kind e)
+            (han.zip:zip-limit-value e)
+            (han.zip:zip-limit-maximum e)))))
+;; => (:MAX-ENTRY-SIZE 30 29)
+```
+
 ## Supported format and failures
 
 Use single-disk classic ZIP files containing regular files with STORE or DEFLATE. The reader rejects ZIP64, split archives, encryption, data descriptors (bit 3), required versions above 2.0 and unsupported extra fields. It also rejects directory, link and special-file entries. There is no operation to write, modify or extract an archive to the filesystem.
@@ -124,6 +140,9 @@ Catch specific conditions before their common parent `zip-error`. Ordinary file 
 | [`verify-archive`](../reference/zip/verify-archive.md) | Check all members and return two totals. |
 | [`zip-format-error`](../reference/zip/zip-format-error.md) · [`zip-integrity-error`](../reference/zip/zip-integrity-error.md) | Distinguish damaged structure from invalid member content. |
 | [`unsupported-zip-feature`](../reference/zip/unsupported-zip-feature.md) · [`zip-limit-error`](../reference/zip/zip-limit-error.md) | Distinguish unsupported format features from resource limits. |
+| [`zip-entry-not-found`](../reference/zip/zip-entry-not-found.md) | Catch a required member missing from an open archive. |
+| [`zip-state-error`](../reference/zip/zip-state-error.md) · [`zip-state-error-reason`](../reference/zip/zip-state-error-reason.md) | Identify a closed archive (`:closed`) or a read in progress (`:busy`). |
+| [`zip-limit-kind`](../reference/zip/zip-limit-kind.md) · [`zip-limit-value`](../reference/zip/zip-limit-value.md) · [`zip-limit-maximum`](../reference/zip/zip-limit-maximum.md) | Read the limit option, observed count or bytes, and configured maximum. |
 | [`zip-error`](../reference/zip/zip-error.md) | Handle ZIP reader errors, including missing members and reads after close. |
 | [`help`](../reference/zip/help.md) · [`version`](../reference/zip/version.md) | Return the built-in help or version string. Pass `nil` as the stream to suppress printing. |
 

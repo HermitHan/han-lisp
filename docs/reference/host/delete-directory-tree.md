@@ -14,6 +14,10 @@
 
 Recursively removes an existing directory via Unix `rm` and returns `t`. Validation checks the resolved directory and refuses the filesystem root. For a missing directory, `:ignore` returns `nil` and `:error` signals an error. Errors locating or running `rm` are reported. This example requests a child of a private regular file, so there is no directory to remove. The host passes the probed pathname to `rm`. If a directory symlink resolves to its target, that target and its contents can be removed.
 
+To reject a symbolic link in the final component, see [`delete-directory-tree-checked`](delete-directory-tree-checked.md). Both operations require caller control of the parent directory.
+
+A concrete physical pathname preserves literal brackets in the directory name even without a trailing slash. String inputs still use CL pathname syntax.
+
 ## Examples
 
 Ignore a missing directory during cleanup.

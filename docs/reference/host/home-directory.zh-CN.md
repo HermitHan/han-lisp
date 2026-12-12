@@ -12,7 +12,9 @@
 
 ## 说明
 
-先检查环境变量 `HOME` 指定的路径是否为已有目录。查询结果为 `nil` 时，再尝试 `user-homedir-pathname`。返回首个找到的目录名称字符串，两次都找不到则返回 `nil`。
+把非空的 `HOME` 当作 Unix 字面目录名。未设置、值为空或找不到该目录时，再尝试 `user-homedir-pathname`。返回首个已有目录的 CL 名称字符串，两次都没找到则返回 `nil`。将这个字符串交给外部程序前，用 `(han.host:native-namestring (pathname home))` 取得原生拼写。
+
+如果选定的目录被解析为通配或逻辑 pathname，Han 会发出 `file-error`。ECL 26.5.5 会把目录名中的 `\`、`*` 和 `?` 视为通配字符。
 
 ## 示例
 

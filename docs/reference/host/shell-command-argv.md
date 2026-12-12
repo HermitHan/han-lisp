@@ -14,6 +14,8 @@
 
 Builds the list `(shell-path "-c" command)` for a subsequent process call. With no shell supplied, it uses the first match for `bash`, then tries `sh`. With an explicit shell it probes the supplied file directly and preserves it in the result. It signals an error if no default shell is found or the chosen file does not exist. The command is passed to the shell as one argument.
 
+An explicit shell filename string is checked as a literal OS path. A supplied pathname remains a pathname in the returned list.
+
 ## Examples
 
 Inspect the arguments for an explicitly chosen shell before starting a process.

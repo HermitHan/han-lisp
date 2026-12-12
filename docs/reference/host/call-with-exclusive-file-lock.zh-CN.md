@@ -14,6 +14,8 @@
 
 在 macOS 或 Linux 的 SBCL、LispWorks、ECL 或 CCL 上打开或创建稳定的锁文件，取得 `flock` 独占锁后调用无参函数。合作进程应持续使用同一锁文件，两次调用之间也应保留。返回回调的全部值，退出时释放锁。超时以秒计且必须非负，零表示仅尝试一次，超时未取得锁则报错。每个示例均使用各自的临时锁文件。
 
+传入字面文件名字符串或具体物理 pathname，规则同 [`native-namestring`](native-namestring.zh-CN.md)。超时发出 [`file-lock-timeout`](file-lock-timeout.zh-CN.md)，它是 [`file-lock-error`](file-lock-error.zh-CN.md) 和 `simple-error` 的子类。回调错误原样传播。
+
 ## 示例
 
 取得锁并收集回调返回的两个值。
@@ -35,10 +37,7 @@
           (handler-case
               (han.host:call-with-exclusive-file-lock
                lock (lambda () :unexpected) :timeout 0)
-            (simple-error (condition)
-              (if (search "Timed out waiting for lock" (princ-to-string condition))
-                  :busy
-                  (error condition)))))))
+            (han.host:file-lock-timeout () :busy)))))
 ;; => :BUSY
 ```
 

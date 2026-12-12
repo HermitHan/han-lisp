@@ -14,6 +14,8 @@
 
 Compute CRC-32/ISO-HDLC by reading the file at `path` in binary chunks. Han closes the stream on exit. File access errors propagate. The result is an unsigned 32-bit integer. Byte order matters only when you encode or read a field in a file.
 
+File arguments follow Common Lisp `open` rules. A string is a CL namestring and may contain escape or wildcard syntax. Use a concrete pathname that identifies the intended file. For a literal Unix filename, use [read-regular-file-octets](../host/read-regular-file-octets.md) with a size limit and hash the result with [crc32-octets](crc32-octets.md).
+
 ## Examples
 
 Check a file with a CRLF sequence.

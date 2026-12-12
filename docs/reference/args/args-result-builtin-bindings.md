@@ -15,6 +15,8 @@
 
 Return the injected binding table checked first by `get-arg`. When the caller omits the third argument of `bind-args`, this is a fresh empty hash table.
 
+The result keeps the original table and its comparison rule. Bind again after changing the table so that required-argument diagnostics and the [merged-key checks](bind-args.md) reflect the new data.
+
 ## Examples
 
 Inspect the default empty built-in table.
